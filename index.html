@@ -230,7 +230,7 @@
         <div class="glass-card rounded-2xl p-3 sm:p-4 flex flex-col">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
-              <h2 id="activeNetTitle" class="text-sm sm:text-base font-bold text-slate-900">1-4-1 (Klasik Haç)</h2>
+              <h2 id="activeNetTitle" class="text-sm sm:text-base font-bold text-slate-900">1-4-1 (Klasik +)</h2>
               <p class="text-xs text-slate-500">Sürükleyerek döndürün • Tekerlekle yakınlaştırın</p>
             </div>
             <div class="flex items-center gap-1.5">
@@ -472,7 +472,7 @@
   // Her açınım 6 adet (row, col) hücresinden oluşur.
   // rootIndex = sabit kalan (Taban) yüzün indeksi.
   const CUBE_NETS = [
-    { id: 'c1', name: '1-4-1 Klasik Haç', group: '1-4-1', desc: 'En bilinen ve simetrik haç açınımı.', coords: [[0,1],[1,0],[1,1],[1,2],[1,3],[2,1]], root: 2 },
+    { id: 'c1', name: '1-4-1 Klasik +', group: '1-4-1', desc: 'En bilinen ve simetrik artı (+) açınımı.', coords: [[0,1],[1,0],[1,1],[1,2],[1,3],[2,1]], root: 2 },
     { id: 'c2', name: '1-4-1 Tip 2', group: '1-4-1', desc: 'İki kapak da en sol kenarda.', coords: [[0,0],[1,0],[1,1],[1,2],[1,3],[2,0]], root: 2 },
     { id: 'c3', name: '1-4-1 Tip 3', group: '1-4-1', desc: 'Kapaklar birer birim kaydırılmış.', coords: [[0,0],[1,0],[1,1],[1,2],[1,3],[2,1]], root: 2 },
     { id: 'c4', name: '1-4-1 Tip 4', group: '1-4-1', desc: 'Kapaklar çapraz konumlanmış.', coords: [[0,0],[1,0],[1,1],[1,2],[1,3],[2,2]], root: 2 },
@@ -488,7 +488,7 @@
   // Kare ve Dikdörtgenler Prizması için 8 görsel olarak belirgin açınım
   // root=2 olduğunda orta şeritteki yüz taban olarak başlar ve tüm prizma doğru katlanır.
   const PRISM_NETS = [
-    { id: 'p1', name: 'Klasik Haç (1-4-1)', group: '1-4-1', desc: '4 yan yüz ortada, alt ve üst kapaklar karşılıklı.', coords: [[0,1],[1,0],[1,1],[1,2],[1,3],[2,1]], root: 2 },
+    { id: 'p1', name: 'Klasik + (1-4-1)', group: '1-4-1', desc: '4 yan yüz ortada, alt ve üst kapaklar karşılıklı.', coords: [[0,1],[1,0],[1,1],[1,2],[1,3],[2,1]], root: 2 },
     { id: 'p2', name: 'Aynı Hizada Kapaklar', group: '1-4-1', desc: 'Alt ve üst kapaklar en soldaki yüze bağlı.', coords: [[0,0],[1,0],[1,1],[1,2],[1,3],[2,0]], root: 1 },
     { id: 'p3', name: 'Kaydırılmış Kapak', group: '1-4-1', desc: 'Kapaklar farklı yan yüzlere yerleştirilmiş.', coords: [[0,0],[1,0],[1,1],[1,2],[1,3],[2,1]], root: 2 },
     { id: 'p4', name: 'Z-Çapraz Açınım', group: '1-4-1', desc: 'Üst ve alt yüzler çapraz kaydırılmış.', coords: [[0,0],[1,0],[1,1],[1,2],[1,3],[2,2]], root: 2 },
