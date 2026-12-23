@@ -1,2609 +1,1532 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>BlokLab · MAT.7.4.1 — Eş Küpler ve Görünümleri</title>
-<style>
-  :root {
-    --bg: #eef2f7;
-    --surface: #ffffff;
-    --surface-2: #f8fafc;
-    --border: #d8e1ec;
-    --navy: #0f172a;
-    --navy-2: #1e293b;
-    --ink: #1e293b;
-    --muted: #5b6b82;
-    --blue: #2563eb;
-    --blue-soft: #dbeafe;
-    --coral: #e11d48;
-    --coral-soft: #ffe4e6;
-    --green: #059669;
-    --green-soft: #d1fae5;
-    --amber: #d97706;
-    --amber-soft: #fef3c7;
-    --violet: #7c3aed;
-    --violet-soft: #ede9fe;
-    --radius: 14px;
-    --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
-    --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body {
-    margin: 0; padding: 0; height: 100%;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    background: var(--bg); color: var(--ink);
-    user-select: none; -webkit-user-select: none;
-  }
-  body { display: flex; flex-direction: column; overflow: hidden; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prizma Atölyesi — Yüzey Alanı &amp; Açınımlar (7. Sınıf)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #f4f7fb;
+      color: #0f172a;
+      margin: 0;
+    }
+    .glass-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+    }
+    .slider-custom {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+      outline: none;
+    }
+    .slider-custom::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #4f46e5;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.45);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .slider-custom::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+    .slider-blue::-webkit-slider-thumb { background: #2563eb; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.45); }
+    .slider-emerald::-webkit-slider-thumb { background: #059669; box-shadow: 0 2px 6px rgba(5, 150, 105, 0.45); }
+    .slider-amber::-webkit-slider-thumb { background: #d97706; box-shadow: 0 2px 6px rgba(217, 119, 6, 0.45); }
+    .slider-fold::-webkit-slider-thumb { background: #7c3aed; box-shadow: 0 2px 6px rgba(124, 58, 237, 0.45); }
 
-  /* ===== TOP BAR ===== */
-  header.topbar {
-    background: var(--navy); color: #fff;
-    display: flex; align-items: center; gap: 10px;
-    padding: 8px 14px; flex-shrink: 0;
-    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.25);
-    z-index: 20; flex-wrap: wrap;
-  }
-  .brand { display: flex; align-items: center; gap: 10px; margin-right: 4px; }
-  .brand-logo {
-    width: 38px; height: 38px; border-radius: 10px;
-    background: linear-gradient(135deg, #3b82f6, #06b6d4);
-    display: grid; place-items: center; font-weight: 900; font-size: 19px;
-    box-shadow: inset 0 -2px 0 rgba(0,0,0,0.22);
-  }
-  .brand-text strong { display: block; font-size: 15px; letter-spacing: 0.2px; line-height: 1.15; }
-  .brand-text span { display: block; font-size: 11px; color: #94a3b8; line-height: 1.2; }
+    #threeContainer canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      border-radius: 1rem;
+      touch-action: none;
+      cursor: grab;
+    }
+    #threeContainer canvas:active { cursor: grabbing; }
 
-  nav.modes {
-    display: flex; gap: 6px; flex: 1; justify-content: center; flex-wrap: wrap;
-  }
-  .mode-btn {
-    border: 1px solid rgba(255,255,255,0.14);
-    background: rgba(255,255,255,0.06); color: #e2e8f0;
-    padding: 8px 13px; border-radius: 10px; cursor: pointer;
-    font-size: 13.5px; font-weight: 700; min-height: 40px;
-    transition: background .15s, transform .1s, color .15s;
-    display: inline-flex; align-items: center; gap: 6px;
-  }
-  .mode-btn:hover { background: rgba(255,255,255,0.14); }
-  .mode-btn.active {
-    background: #ffffff; color: var(--navy); border-color: #fff;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.22);
-  }
+    .net-thumb {
+      transition: all 0.18s ease;
+    }
+    .net-thumb:hover {
+      transform: translateY(-2px);
+      border-color: #818cf8;
+    }
+    .net-thumb.active {
+      border-color: #4f46e5;
+      background: #eef2ff;
+      box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.18);
+    }
 
-  .scoreboard {
-    display: flex; align-items: center; gap: 8px;
-  }
-  .team-pill {
-    display: flex; align-items: center; gap: 5px;
-    background: rgba(255,255,255,0.08); border: 1.5px solid rgba(255,255,255,0.16);
-    border-radius: 10px; padding: 3px 6px 3px 9px; font-size: 13px; font-weight: 700;
-    cursor: pointer; transition: border-color .15s, background .15s;
-  }
-  .team-pill.active-turn { border-color: #facc15; background: rgba(250,204,21,0.16); }
-  .team-pill .dot { width: 10px; height: 10px; border-radius: 50%; }
-  .team-a .dot { background: #38bdf8; }
-  .team-b .dot { background: #fb7185; }
-  .team-pill .pts { font-variant-numeric: tabular-nums; font-size: 15px; min-width: 24px; text-align: center; }
-  .mini-sc-btn {
-    width: 26px; height: 26px; border: none; border-radius: 6px; cursor: pointer;
-    font-weight: 800; font-size: 14px; line-height: 1;
-    background: rgba(255,255,255,0.16); color: #fff;
-  }
-  .mini-sc-btn:hover { background: rgba(255,255,255,0.28); }
-  .top-icon-btn {
-    width: 38px; height: 38px; border-radius: 10px;
-    border: 1px solid rgba(255,255,255,0.16);
-    background: rgba(255,255,255,0.08); color: #fff;
-    font-size: 16px; cursor: pointer; display: grid; place-items: center;
-  }
-  .top-icon-btn:hover { background: rgba(255,255,255,0.2); }
+    @media print {
+      body { background: #fff !important; }
+      .no-print { display: none !important; }
+      #printArea {
+        display: block !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+      #printArea svg {
+        max-height: 22cm !important;
+        width: 100% !important;
+      }
+    }
 
-  /* ===== OUTCOME STRIP ===== */
-  .outcome-bar {
-    background: #e2e8f0; color: #334155; font-size: 12px; font-weight: 600;
-    padding: 4px 14px; display: flex; justify-content: space-between; align-items: center;
-    gap: 10px; border-bottom: 1px solid var(--border); flex-shrink: 0;
-  }
-  .outcome-bar strong { color: var(--navy); }
-  .outcome-badge {
-    background: #fff; border: 1px solid #cbd5e1; color: var(--navy);
-    border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 700;
-    white-space: nowrap;
-  }
-
-  /* ===== MAIN WORKSPACE ===== */
-  main {
-    flex: 1; min-height: 0; position: relative; overflow: hidden;
-  }
-  .view-panel {
-    display: none; height: 100%; width: 100%; padding: 10px; gap: 10px;
-  }
-  .view-panel.active { display: grid; }
-
-  #panel-lab   { grid-template-columns: 230px minmax(0, 1fr) 310px; }
-  #panel-draw  { grid-template-columns: minmax(0, 1fr) 410px; }
-  #panel-build { grid-template-columns: 215px minmax(0, 1fr) 355px; }
-  #panel-quiz  { grid-template-columns: 1fr; overflow-y: auto; padding: 14px; }
-
-  .card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius); box-shadow: var(--shadow-sm);
-    display: flex; flex-direction: column; min-height: 0; overflow: hidden;
-  }
-  .card-head {
-    padding: 10px 12px; border-bottom: 1px solid var(--border);
-    background: var(--surface-2); font-weight: 800; font-size: 13.5px;
-    color: var(--navy); display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    flex-shrink: 0;
-  }
-  .card-body {
-    padding: 10px; overflow-y: auto; flex: 1; min-height: 0;
-    display: flex; flex-direction: column; gap: 10px;
-  }
-
-  /* ===== TOOL BUTTONS ===== */
-  .section-label {
-    font-size: 11px; font-weight: 800; text-transform: uppercase;
-    letter-spacing: 0.6px; color: var(--muted); margin-bottom: 4px;
-  }
-  .tool-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  .btn {
-    border: 1.5px solid var(--border); background: #fff; color: var(--ink);
-    border-radius: 10px; padding: 9px 10px; font-size: 13.5px; font-weight: 700;
-    cursor: pointer; min-height: 44px; display: inline-flex; align-items: center;
-    justify-content: center; gap: 6px; transition: background .12s, border-color .12s, transform .08s;
-  }
-  .btn:hover { background: #f1f5f9; border-color: #94a3b8; }
-  .btn:active { transform: scale(0.97); }
-  .btn.active {
-    background: var(--blue); border-color: var(--blue); color: #fff;
-    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
-  }
-  .btn.primary {
-    background: var(--blue); border-color: var(--blue); color: #fff;
-  }
-  .btn.primary:hover { background: #1d4ed8; }
-  .btn.success {
-    background: var(--green); border-color: var(--green); color: #fff;
-  }
-  .btn.success:hover { background: #047857; }
-  .btn.danger {
-    background: var(--coral-soft); border-color: #fda4af; color: #9f1239;
-  }
-  .btn.danger:hover { background: #fecdd3; }
-  .btn.amber {
-    background: var(--amber-soft); border-color: #fcd34d; color: #92400e;
-  }
-  .btn.amber:hover { background: #fde68a; }
-  .btn.sm { min-height: 36px; padding: 5px 9px; font-size: 12.5px; border-radius: 8px; }
-  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-
-  .swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
-  .swatch {
-    aspect-ratio: 1; border-radius: 9px; border: 2.5px solid transparent;
-    cursor: pointer; transition: transform .1s, border-color .12s;
-    box-shadow: inset 0 -2px 0 rgba(0,0,0,0.18);
-  }
-  .swatch:hover { transform: scale(1.08); }
-  .swatch.active { border-color: var(--navy); transform: scale(1.1); box-shadow: 0 0 0 2px #fff inset; }
-
-  .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
-  .slice-box {
-    background: var(--surface-2); border: 1px solid var(--border);
-    border-radius: 10px; padding: 8px 10px;
-  }
-  .slice-box input[type=range] {
-    width: 100%; height: 30px; cursor: pointer; accent-color: var(--blue);
-  }
-  .slice-row { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; }
-
-  /* ===== 3D STAGE ===== */
-  .stage-card {
-    position: relative; background: radial-gradient(circle at 50% 42%, #ffffff 0%, #e5ecf4 100%);
-    border: 1.5px solid var(--border); border-radius: var(--radius);
-    overflow: hidden; box-shadow: var(--shadow); min-height: 300px;
-  }
-  .stage-card canvas {
-    display: block; width: 100%; height: 100%;
-    touch-action: none; cursor: grab;
-  }
-  .stage-card canvas.tool-edit { cursor: crosshair; }
-  .stage-card canvas:active { cursor: grabbing; }
-
-  .stage-hud-top {
-    position: absolute; top: 10px; left: 10px; right: 10px;
-    display: flex; justify-content: space-between; align-items: flex-start;
-    pointer-events: none; gap: 8px; flex-wrap: wrap;
-  }
-  .hud-group {
-    display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
-    pointer-events: auto;
-  }
-  .hud-pill {
-    background: rgba(255,255,255,0.92); backdrop-filter: blur(4px);
-    border: 1px solid #cbd5e1; border-radius: 999px;
-    padding: 5px 11px; font-size: 12.5px; font-weight: 800; color: var(--navy);
-    box-shadow: var(--shadow-sm); display: inline-flex; align-items: center; gap: 5px;
-  }
-  .hud-pill.warn { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
-  .hud-pill.ok   { background: #d1fae5; border-color: #10b981; color: #065f46; }
-
-  .cam-btn {
-    border: 1px solid #cbd5e1; background: rgba(255,255,255,0.93);
-    color: var(--navy); border-radius: 8px; padding: 6px 10px;
-    font-size: 12px; font-weight: 800; cursor: pointer; min-height: 34px;
-    box-shadow: var(--shadow-sm);
-  }
-  .cam-btn:hover { background: var(--blue-soft); border-color: #93c5fd; }
-
-  .stage-hud-bottom {
-    position: absolute; bottom: 10px; left: 10px; right: 10px;
-    display: flex; justify-content: space-between; align-items: flex-end;
-    pointer-events: none; gap: 8px;
-  }
-  .zoom-controls {
-    display: flex; gap: 5px; pointer-events: auto;
-  }
-  .zoom-btn {
-    width: 38px; height: 38px; border-radius: 10px;
-    border: 1px solid #cbd5e1; background: rgba(255,255,255,0.94);
-    color: var(--navy); font-size: 18px; font-weight: 800; cursor: pointer;
-    box-shadow: var(--shadow-sm); display: grid; place-items: center;
-  }
-  .zoom-btn:hover { background: var(--blue-soft); }
-
-  .selftest-badge {
-    pointer-events: auto; cursor: pointer;
-    background: rgba(16, 185, 129, 0.14); border: 1.5px solid #059669;
-    color: #065f46; border-radius: 999px; padding: 5px 11px;
-    font-size: 11.5px; font-weight: 800; backdrop-filter: blur(4px);
-    box-shadow: var(--shadow-sm);
-  }
-  .selftest-badge.fail {
-    background: #ffe4e6; border-color: #e11d48; color: #9f1239;
-  }
-
-  .hint-chip {
-    background: rgba(15,23,42,0.78); color: #fff; font-size: 11.5px;
-    font-weight: 600; padding: 5px 10px; border-radius: 999px;
-  }
-
-  /* ===== 2D ORTHOGRAPHIC VIEW GRIDS ===== */
-  .views-grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
-  }
-  .views-grid.three { grid-template-columns: repeat(3, 1fr); gap: 7px; }
-  .view-box {
-    background: var(--surface-2); border: 1.5px solid var(--border);
-    border-radius: 11px; padding: 7px; cursor: pointer;
-    transition: border-color .15s, transform .1s, background .15s;
-    display: flex; flex-direction: column; align-items: center; gap: 5px;
-  }
-  .view-box:hover { border-color: var(--blue); background: #f0f6ff; }
-  .view-box.match { border-color: var(--green); background: #ecfdf5; }
-  .view-box.miss  { border-color: #f59e0b; background: #fffbeb; }
-  .view-box.mirror-hi { border-color: var(--violet); background: var(--violet-soft); }
-  .view-box-title {
-    font-size: 11.5px; font-weight: 800; color: var(--navy);
-    display: flex; align-items: center; justify-content: space-between; width: 100%;
-    gap: 4px;
-  }
-  .view-box-title .cnt {
-    font-size: 10.5px; background: #e2e8f0; color: #334155;
-    padding: 1px 5px; border-radius: 999px; font-weight: 800;
-  }
-  .view-box.match .cnt { background: #a7f3d0; color: #065f46; }
-  .view-box.miss .cnt  { background: #fde68a; color: #92400e; }
-
-  .ortho-5x5 {
-    display: grid; grid-template-columns: repeat(5, 1fr);
-    gap: 2px; width: 100%; aspect-ratio: 1;
-    background: #cbd5e1; border: 1.5px solid #475569; border-radius: 5px; padding: 2px;
-  }
-  .ortho-cell {
-    background: #ffffff; border-radius: 2px; transition: background .15s;
-  }
-  .ortho-cell.filled { background: #3b82f6; border: 1px solid #0f172a; }
-  .ortho-cell.sil { background: #1e293b; }
-
-  /* Mirror comparison banner */
-  .mirror-box {
-    background: #f5f3ff; border: 1.5px solid #c4b5fd; border-radius: 10px;
-    padding: 8px; font-size: 12px; color: #4c1d95; font-weight: 600;
-  }
-  .mirror-pair {
-    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px;
-    margin-top: 6px;
-  }
-  .flipped-h { transform: scaleX(-1); }
-
-  /* ===== MODE 2: DRAW GRID ===== */
-  .draw-board {
-    display: grid; grid-template-columns: repeat(5, 1fr);
-    gap: 5px; width: min(100%, 340px); aspect-ratio: 1; margin: 0 auto;
-    background: #94a3b8; border: 3px solid #1e293b; border-radius: 10px; padding: 5px;
-  }
-  .draw-cell {
-    background: #fff; border: 1.5px solid #cbd5e1; border-radius: 6px;
-    cursor: pointer; display: grid; place-items: center;
-    font-size: 20px; font-weight: 900; transition: background .1s, transform .08s;
-  }
-  .draw-cell:hover { background: #eff6ff; }
-  .draw-cell.on { background: #2563eb; border-color: #0f172a; color: #fff; }
-  .draw-cell.fb-ok { background: #10b981; border-color: #064e3b; color: #fff; }
-  .draw-cell.fb-miss { background: #fef3c7; border: 2.5px dashed #d97706; color: #92400e; }
-  .draw-cell.fb-extra { background: #fecdd3; border: 2.5px solid #e11d48; color: #9f1239; }
-
-  .feedback-banner {
-    padding: 10px 12px; border-radius: 10px; font-size: 13.5px; font-weight: 700;
-    border: 1.5px solid transparent; line-height: 1.35;
-  }
-  .feedback-banner.ok   { background: var(--green-soft); border-color: #10b981; color: #065f46; }
-  .feedback-banner.warn { background: var(--amber-soft); border-color: #f59e0b; color: #92400e; }
-  .feedback-banner.err  { background: var(--coral-soft); border-color: #fb7185; color: #9f1239; }
-  .feedback-banner.info { background: var(--blue-soft); border-color: #60a5fa; color: #1e3a8a; }
-
-  /* ===== MODE 3: MISSION STRIP ===== */
-  .mission-pills { display: flex; flex-wrap: wrap; gap: 5px; }
-  .mission-pill {
-    border: 1.5px solid var(--border); background: #fff; border-radius: 8px;
-    padding: 5px 10px; font-size: 12px; font-weight: 800; cursor: pointer;
-    min-height: 34px; color: var(--ink);
-  }
-  .mission-pill.active { background: var(--navy); color: #fff; border-color: var(--navy); }
-  .mission-pill.done { background: var(--green-soft); border-color: #10b981; color: #065f46; }
-  .range-box {
-    background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 10px;
-    padding: 8px 10px; display: flex; justify-content: space-between; align-items: center;
-    font-size: 13px; font-weight: 800; color: #1e3a8a;
-  }
-  .stat-row {
-    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;
-  }
-  .stat-cell {
-    background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px;
-    padding: 6px; text-align: center;
-  }
-  .stat-cell small { display: block; font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
-  .stat-cell strong { display: block; font-size: 19px; color: var(--navy); font-variant-numeric: tabular-nums; }
-
-  /* ===== MODE 4: QUIZ ===== */
-  .quiz-wrap {
-    max-width: 1120px; width: 100%; margin: 0 auto;
-    display: flex; flex-direction: column; gap: 12px;
-  }
-  .quiz-topbar {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 10px 14px;
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 10px; flex-wrap: wrap; box-shadow: var(--shadow-sm);
-  }
-  .timer-bar-wrap {
-    flex: 1; min-width: 160px; height: 12px; background: #e2e8f0;
-    border-radius: 999px; overflow: hidden;
-  }
-  .timer-bar {
-    height: 100%; background: linear-gradient(90deg, #10b981, #f59e0b, #ef4444);
-    width: 100%; transition: width .25s linear;
-  }
-  .quiz-body {
-    display: grid; grid-template-columns: 360px 1fr; gap: 12px;
-  }
-  .quiz-preview-card {
-    background: radial-gradient(circle at 50% 42%, #ffffff 0%, #e5ecf4 100%);
-    border: 1.5px solid var(--border); border-radius: var(--radius);
-    padding: 10px; display: flex; flex-direction: column; gap: 8px;
-    box-shadow: var(--shadow-sm);
-  }
-  .quiz-preview-canvas {
-    width: 100%; height: 260px; display: block; border-radius: 10px;
-    background: transparent;
-  }
-  .quiz-q-card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 18px; display: flex;
-    flex-direction: column; gap: 14px; box-shadow: var(--shadow-sm);
-  }
-  .q-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .q-tag {
-    background: var(--violet-soft); color: var(--violet);
-    padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800;
-  }
-  .q-text { font-size: 20px; font-weight: 800; color: var(--navy); line-height: 1.38; margin: 0; }
-  .q-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .opt-btn {
-    border: 2px solid var(--border); background: #f8fafc; color: var(--navy);
-    border-radius: 12px; padding: 14px 14px; font-size: 16px; font-weight: 700;
-    text-align: left; cursor: pointer; min-height: 60px;
-    display: flex; align-items: center; gap: 10px;
-    transition: border-color .12s, background .12s, transform .08s;
-  }
-  .opt-btn:hover:not(:disabled) { border-color: var(--blue); background: #eff6ff; }
-  .opt-letter {
-    width: 30px; height: 30px; border-radius: 8px; background: #e2e8f0;
-    display: grid; place-items: center; font-weight: 900; flex-shrink: 0; font-size: 14px;
-  }
-  .opt-btn.correct { background: var(--green-soft); border-color: var(--green); color: #064e3b; }
-  .opt-btn.correct .opt-letter { background: var(--green); color: #fff; }
-  .opt-btn.wrong { background: var(--coral-soft); border-color: var(--coral); color: #881337; }
-  .opt-btn.wrong .opt-letter { background: var(--coral); color: #fff; }
-  .q-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-
-  /* ===== MODAL ===== */
-  .modal-backdrop {
-    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58);
-    display: none; place-items: center; padding: 16px; z-index: 100;
-  }
-  .modal-backdrop.open { display: grid; }
-  .modal {
-    background: #fff; border-radius: 16px; width: min(760px, 100%);
-    max-height: 90vh; display: flex; flex-direction: column; overflow: hidden;
-    box-shadow: 0 24px 60px rgba(15,23,42,0.35);
-  }
-  .modal-head {
-    background: var(--navy); color: #fff; padding: 12px 16px;
-    display: flex; justify-content: space-between; align-items: center;
-    font-weight: 800; font-size: 15px;
-  }
-  .modal-close {
-    border: none; background: rgba(255,255,255,0.16); color: #fff;
-    width: 34px; height: 34px; border-radius: 8px; cursor: pointer;
-    font-size: 18px; font-weight: 900;
-  }
-  .modal-body { padding: 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-  .test-row {
-    display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border);
-    background: var(--surface-2); font-size: 13px;
-  }
-  .test-row strong { color: var(--navy); display: block; }
-  .test-row small { color: var(--muted); }
-  .badge-pass { background: var(--green-soft); color: #065f46; padding: 3px 9px; border-radius: 999px; font-weight: 800; font-size: 12px; white-space: nowrap; }
-  .badge-fail { background: var(--coral-soft); color: #9f1239; padding: 3px 9px; border-radius: 999px; font-weight: 800; font-size: 12px; white-space: nowrap; }
-
-  .proof-canvas-wrap {
-    height: 360px; border-radius: 12px; overflow: hidden;
-    border: 1.5px solid var(--border);
-    background: radial-gradient(circle at 50% 42%, #ffffff 0%, #e5ecf4 100%);
-    position: relative;
-  }
-  .proof-canvas-wrap canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
-
-  /* ===== RESPONSIVE ===== */
-  @media (max-width: 1080px) {
-    #panel-lab   { grid-template-columns: 200px minmax(0, 1fr) 260px; }
-    #panel-draw  { grid-template-columns: minmax(0, 1fr) 340px; }
-    #panel-build { grid-template-columns: 190px minmax(0, 1fr) 300px; }
-    .quiz-body   { grid-template-columns: 290px 1fr; }
-  }
-  @media (max-width: 900px) {
-    body { overflow-y: auto; }
-    main { overflow: visible; }
-    .view-panel.active { display: flex; flex-direction: column; height: auto; }
-    .stage-card { height: 390px; }
-    .quiz-body { grid-template-columns: 1fr; }
-    .q-options { grid-template-columns: 1fr; }
-    .q-text { font-size: 17px; }
-  }
-</style>
+    .grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.18) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.18) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+  </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col">
 
-<header class="topbar">
-  <div class="brand">
-    <div class="brand-logo">🧊</div>
-    <div class="brand-text">
-      <strong>BlokLab · MAT.7.4.1</strong>
-      <span>Akıllı Tahta Küp & Görünüm Laboratuvarı</span>
+  <!-- Üst Menü -->
+  <header class="no-print sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <i data-lucide="box" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 truncate">Prizma Atölyesi</h1>
+          <p class="text-[11px] sm:text-xs font-medium text-slate-500 truncate">7. Sınıf • Yüzey Alanı ve Açınımlar</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl shrink-0" role="tablist">
+        <button data-tab="studio" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white text-indigo-700 shadow-sm">
+          <i data-lucide="rotate-3d" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">3D Atölye</span>
+        </button>
+        <button data-tab="net2d" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+          <i data-lucide="grid-3x3" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">2D Açınım</span>
+        </button>
+        <button data-tab="gallery" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+          <i data-lucide="layout-grid" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Tüm Açınımlar</span>
+        </button>
+        <button data-tab="quiz" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Alıştırma</span>
+        </button>
+      </nav>
     </div>
-  </div>
+  </header>
 
-  <nav class="modes" role="tablist" aria-label="Etkinlik Modları">
-    <button class="mode-btn active" data-mode="lab" role="tab">🧱 1. Blok Lab</button>
-    <button class="mode-btn" data-mode="draw" role="tab">✏️ 2. Görünüm Çiz</button>
-    <button class="mode-btn" data-mode="build" role="tab">🏗️ 3. Yapı Kur</button>
-    <button class="mode-btn" data-mode="quiz" role="tab">🏆 4. İlişki & Yarışma</button>
-  </nav>
+  <!-- Toast Bildirim -->
+  <div id="toast" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-300"></div>
 
-  <div class="scoreboard">
-    <div class="team-pill team-a active-turn" id="teamAPill" title="Aktif sırayı A Takımı yap">
-      <span class="dot"></span>A
-      <button class="mini-sc-btn" data-team="a" data-delta="-5" title="-5 puan">−</button>
-      <span class="pts" id="scoreA">0</span>
-      <button class="mini-sc-btn" data-team="a" data-delta="10" title="+10 puan">+</button>
-    </div>
-    <div class="team-pill team-b" id="teamBPill" title="Aktif sırayı B Takımı yap">
-      <span class="dot"></span>B
-      <button class="mini-sc-btn" data-team="b" data-delta="-5" title="-5 puan">−</button>
-      <span class="pts" id="scoreB">0</span>
-      <button class="mini-sc-btn" data-team="b" data-delta="10" title="+10 puan">+</button>
-    </div>
-    <button class="top-icon-btn" id="btnSound" title="Ses Efektlerini Aç/Kapat">🔊</button>
-    <button class="top-icon-btn" id="btnFullscreen" title="Tam Ekran (F)">⛶</button>
-  </div>
-</header>
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6">
 
-<div class="outcome-bar">
-  <div><strong>MEB Türkiye Yüzyılı Maarif Modeli · 7. Sınıf · MAT.7.4.1.:</strong> Eş küplerle oluşturulan yapılar ile görünümleri arasındaki ilişkiyi çözümleyebilme</div>
-  <span class="outcome-badge">5×5×5 · Sızdırmaz 3B Motor</span>
-</div>
+    <!-- Üst Şekil ve Ölçü Şeridi (Her zaman erişilebilir) -->
+    <section class="no-print glass-card rounded-2xl p-4 sm:p-5 mb-5">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <!-- Şekil Seçici -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Şekil:</span>
+          <button data-shape="cube" class="shape-btn px-3.5 py-2 rounded-xl text-sm font-semibold border transition flex items-center gap-1.5">
+            <i data-lucide="square" class="w-4 h-4"></i> Küp
+          </button>
+          <button data-shape="square_prism" class="shape-btn px-3.5 py-2 rounded-xl text-sm font-semibold border transition flex items-center gap-1.5">
+            <i data-lucide="rectangle-vertical" class="w-4 h-4"></i> Kare Prizma
+          </button>
+          <button data-shape="rect_prism" class="shape-btn px-3.5 py-2 rounded-xl text-sm font-semibold border transition flex items-center gap-1.5">
+            <i data-lucide="cuboid" class="w-4 h-4"></i> Dikdörtgenler Prizması
+          </button>
+        </div>
 
-<main>
-  <!-- ==================== MODE 1: BLOK LAB ==================== -->
-  <section class="view-panel active" id="panel-lab">
-    <aside class="card">
-      <div class="card-head">🧰 Araçlar</div>
-      <div class="card-body">
-        <div>
-          <div class="section-label">Dokunmatik Araç</div>
-          <div class="tool-grid" id="labTools">
-            <button class="btn active" data-tool="add">➕ Ekle</button>
-            <button class="btn" data-tool="del">🗑️ Sil</button>
-            <button class="btn" data-tool="paint">🎨 Boya</button>
-            <button class="btn" data-tool="rot">🔄 Döndür</button>
+        <!-- Birim & Renk Modu -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center bg-slate-100 rounded-lg p-1 gap-0.5">
+            <button data-unit="cm" class="unit-btn px-2.5 py-1 rounded-md text-xs font-bold transition">cm</button>
+            <button data-unit="m" class="unit-btn px-2.5 py-1 rounded-md text-xs font-bold transition">m</button>
+            <button data-unit="br" class="unit-btn px-2.5 py-1 rounded-md text-xs font-bold transition">br</button>
           </div>
-        </div>
-
-        <div>
-          <div class="section-label">Küp Rengi</div>
-          <div class="swatches" id="labSwatches"></div>
-        </div>
-
-        <div class="tool-grid">
-          <button class="btn sm" id="labUndo">↩ Geri</button>
-          <button class="btn sm" id="labRedo">↪ İleri</button>
-        </div>
-
-        <div class="slice-box">
-          <div class="slice-row">
-            <span>🔪 Kesit Katmanı</span>
-            <span id="sliceLabel">1–5 (Tümü)</span>
-          </div>
-          <input type="range" id="sliceSlider" min="1" max="5" step="1" value="5">
-          <div style="font-size:11px;color:var(--muted);">Katmanları gizleyerek içteki küpleri incele</div>
-        </div>
-
-        <div>
-          <div class="section-label">Örnek Yapılar</div>
-          <div class="preset-grid" id="presetButtons"></div>
-        </div>
-
-        <div class="tool-grid">
-          <button class="btn sm amber" id="labRandom">🎲 Rastgele</button>
-          <button class="btn sm danger" id="labClear">🧹 Temizle</button>
+          <button id="toggleLabelsBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 transition flex items-center gap-1.5">
+            <i data-lucide="tag" class="w-3.5 h-3.5 text-indigo-600"></i>
+            <span>Ölçü Etiketleri</span>
+          </button>
+          <button id="togglePairColorBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 transition flex items-center gap-1.5">
+            <i data-lucide="palette" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span id="pairColorLabel">Karşılıklı Renkler</span>
+          </button>
         </div>
       </div>
-    </aside>
 
-    <div class="stage-card" id="labStageWrap">
-      <canvas id="labCanvas"></canvas>
-      <div class="stage-hud-top">
-        <div class="hud-group">
-          <span class="hud-pill" id="labCubeCount">🧱 0 Küp</span>
-          <span class="hud-pill ok" id="labSupportBadge">✓ Tabandan Destekli</span>
-          <span class="hud-pill warn" id="labSliceWarn" style="display:none;">🔪 Kesit Aktif</span>
-        </div>
-        <div class="hud-group">
-          <button class="cam-btn" data-cam="lab" data-v="front">Ön</button>
-          <button class="cam-btn" data-cam="lab" data-v="top">Üst</button>
-          <button class="cam-btn" data-cam="lab" data-v="right">Sağ</button>
-          <button class="cam-btn" data-cam="lab" data-v="left">Sol</button>
-          <button class="cam-btn" data-cam="lab" data-v="back">Arka</button>
-          <button class="cam-btn" data-cam="lab" data-v="iso">İzo</button>
-        </div>
-      </div>
-      <div class="stage-hud-bottom">
-        <button class="selftest-badge" id="selfTestBadge">⏳ Motor kontrol ediliyor…</button>
-        <div class="hint-chip">Sürükle: Döndür · Dokun: İşlem Yap</div>
-        <div class="zoom-controls">
-          <button class="zoom-btn" data-zoom="lab" data-f="1.18" title="Yakınlaştır">+</button>
-          <button class="zoom-btn" data-zoom="lab" data-f="0.85" title="Uzaklaştır">−</button>
-          <button class="zoom-btn" data-cam="lab" data-v="iso" title="Kamerayı Sıfırla">⟲</button>
-        </div>
-      </div>
-    </div>
-
-    <aside class="card">
-      <div class="card-head">
-        <span>📐 Canlı 2B Görünümler</span>
-        <button class="btn sm" id="btnToggleColorView" style="min-height:28px;padding:2px 8px;font-size:11px;">Renkli</button>
-      </div>
-      <div class="card-body">
-        <div style="font-size:11.5px;color:var(--muted);">Bir görünüme dokunarak 3B kamerayı o yöne hizalayabilirsin.</div>
-        <div class="views-grid" id="liveViewsGrid"></div>
-
-        <div class="tool-grid">
-          <button class="btn sm" id="btnMirrorRL">🪞 Sağ↔Sol Ayna</button>
-          <button class="btn sm" id="btnMirrorFB">🪞 Ön↔Arka Ayna</button>
-        </div>
-
-        <div class="mirror-box" id="mirrorBox" style="display:none;"></div>
-      </div>
-    </aside>
-  </section>
-
-  <!-- ==================== MODE 2: GÖRÜNÜM ÇİZ ==================== -->
-  <section class="view-panel" id="panel-draw">
-    <div class="stage-card" id="drawStageWrap">
-      <canvas id="drawCanvas"></canvas>
-      <div class="stage-hud-top">
-        <div class="hud-group">
-          <span class="hud-pill" id="drawTaskBadge">Görev 1 / 7</span>
-          <span class="hud-pill" id="drawTargetPill" style="background:#dbeafe;border-color:#3b82f6;color:#1e3a8a;">Hedef: ÖNDEN</span>
-        </div>
-        <div class="hud-group">
-          <button class="cam-btn" id="btnAlignDrawCam">🎯 Kamerayı Hizala (İpucu)</button>
-          <button class="cam-btn" data-cam="draw" data-v="iso">İzo</button>
-        </div>
-      </div>
-      <div class="stage-hud-bottom">
-        <span class="hint-chip">3B yapıyı istediğin yöne çevirerek incele</span>
-        <div class="zoom-controls">
-          <button class="zoom-btn" data-zoom="draw" data-f="1.18">+</button>
-          <button class="zoom-btn" data-zoom="draw" data-f="0.85">−</button>
-          <button class="zoom-btn" data-cam="draw" data-v="iso">⟲</button>
-        </div>
-      </div>
-    </div>
-
-    <aside class="card">
-      <div class="card-head">
-        <span>✏️ İstenen Görünümü Çiz</span>
-        <button class="btn sm amber" id="btnDrawRandom" style="min-height:30px;padding:3px 9px;">🎲 Rastgele</button>
-      </div>
-      <div class="card-body">
-        <div class="mission-pills" id="drawTaskPills"></div>
-        <div id="drawPromptBox" class="feedback-banner info">
-          Yandaki yapının <strong id="drawTargetName">ÖNDEN</strong> görünümünü aşağıdaki 5×5 kareli kâğıtta boya.
-        </div>
-
-        <div class="draw-board" id="drawBoard" aria-label="5x5 Görünüm Çizim Tahtası"></div>
-
-        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:700;">
-          <span id="drawDirLeft">Sol</span>
-          <span id="drawDirHint">Yukarı: Üst Katlar</span>
-          <span id="drawDirRight">Sağ</span>
-        </div>
-
-        <div class="tool-grid">
-          <button class="btn primary" id="btnDrawCheck">✅ Kontrol Et</button>
-          <button class="btn" id="btnDrawReveal">👁️ Çözümü Göster</button>
-        </div>
-        <div class="tool-grid">
-          <button class="btn sm danger" id="btnDrawClear">🧹 Tahtayı Temizle</button>
-          <button class="btn sm success" id="btnDrawNext">➡️ Sonraki Görev</button>
-        </div>
-
-        <div id="drawFeedback" style="display:none;"></div>
-        <div class="tool-grid" id="drawAwardRow" style="display:none;">
-          <button class="btn sm" style="background:#dbeafe;border-color:#3b82f6;color:#1e3a8a;" data-award="a">+10 A Takımı</button>
-          <button class="btn sm" style="background:#ffe4e6;border-color:#fb7185;color:#9f1239;" data-award="b">+10 B Takımı</button>
-        </div>
-      </div>
-    </aside>
-  </section>
-
-  <!-- ==================== MODE 3: YAPI KUR ==================== -->
-  <section class="view-panel" id="panel-build">
-    <aside class="card">
-      <div class="card-head">🧰 Kurma Araçları</div>
-      <div class="card-body">
-        <div class="tool-grid" id="buildTools">
-          <button class="btn active" data-tool="add">➕ Ekle</button>
-          <button class="btn" data-tool="del">🗑️ Sil</button>
-          <button class="btn" data-tool="paint">🎨 Boya</button>
-          <button class="btn" data-tool="rot">🔄 Döndür</button>
-        </div>
-        <div>
-          <div class="section-label">Küp Rengi</div>
-          <div class="swatches" id="buildSwatches"></div>
-        </div>
-        <div class="tool-grid">
-          <button class="btn sm" id="buildUndo">↩ Geri</button>
-          <button class="btn sm danger" id="buildClear">🧹 Temizle</button>
-        </div>
-
-        <div class="stat-row">
-          <div class="stat-cell"><small>Senin</small><strong id="bCurCount">0</strong></div>
-          <div class="stat-cell"><small>En Az</small><strong id="bMinVal">?</strong></div>
-          <div class="stat-cell"><small>En Çok</small><strong id="bMaxVal">?</strong></div>
-        </div>
-
-        <button class="btn amber sm" id="btnBuildRevealRange">🔎 En Az / En Çok İpucunu Aç</button>
-        <div class="tool-grid">
-          <button class="btn sm" id="btnShowMinExample">📉 En Az Örnek</button>
-          <button class="btn sm" id="btnShowMaxExample">📈 En Çok Örnek</button>
-        </div>
-        <div style="font-size:11.5px;color:var(--muted);line-height:1.35;">
-          <strong>Kural:</strong> Tüm görünümleri aynı anda sağlayan <em>herhangi bir tabandan destekli</em> yapı geçerlidir!
-        </div>
-      </div>
-    </aside>
-
-    <div class="stage-card" id="buildStageWrap">
-      <canvas id="buildCanvas"></canvas>
-      <div class="stage-hud-top">
-        <div class="hud-group">
-          <span class="hud-pill" id="buildCubeCount">🧱 0 Küp</span>
-          <span class="hud-pill ok" id="buildSupportBadge">✓ Tabandan Destekli</span>
-        </div>
-        <div class="hud-group">
-          <button class="cam-btn" data-cam="build" data-v="front">Ön</button>
-          <button class="cam-btn" data-cam="build" data-v="top">Üst</button>
-          <button class="cam-btn" data-cam="build" data-v="right">Sağ</button>
-          <button class="cam-btn" data-cam="build" data-v="iso">İzo</button>
-        </div>
-      </div>
-      <div class="stage-hud-bottom">
-        <span class="hint-chip">Zemine veya küp yüzüne dokunarak inşa et</span>
-        <div class="zoom-controls">
-          <button class="zoom-btn" data-zoom="build" data-f="1.18">+</button>
-          <button class="zoom-btn" data-zoom="build" data-f="0.85">−</button>
-          <button class="zoom-btn" data-cam="build" data-v="iso">⟲</button>
-        </div>
-      </div>
-    </div>
-
-    <aside class="card">
-      <div class="card-head">
-        <span>🎯 Hedef Görünümler</span>
-        <span id="buildDiffBadge" class="outcome-badge">Kolay</span>
-      </div>
-      <div class="card-body">
-        <div class="mission-pills" id="buildMissionPills"></div>
-        <div id="buildMissionTitle" style="font-weight:800;font-size:15px;color:var(--navy);"></div>
-        <div id="buildMissionHint" style="font-size:12px;color:var(--muted);"></div>
-
-        <div class="views-grid three" id="buildTargetViews"></div>
-
-        <button class="btn primary" id="btnBuildCheck">✅ Yapıyı Kontrol Et</button>
-        <div id="buildFeedback" style="display:none;"></div>
-        <div class="tool-grid" id="buildAwardRow" style="display:none;">
-          <button class="btn sm" style="background:#dbeafe;border-color:#3b82f6;color:#1e3a8a;" data-award="a">+10 A Takımı</button>
-          <button class="btn sm" style="background:#ffe4e6;border-color:#fb7185;color:#9f1239;" data-award="b">+10 B Takımı</button>
-        </div>
-        <button class="btn sm success" id="btnBuildNext">➡️ Sonraki Görev</button>
-      </div>
-    </aside>
-  </section>
-
-  <!-- ==================== MODE 4: İLİŞKİ & YARIŞMA ==================== -->
-  <section class="view-panel" id="panel-quiz">
-    <div class="quiz-wrap">
-      <div class="quiz-topbar">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span style="font-weight:800;font-size:14px;color:var(--navy);" id="qProgress">Soru 1 / 12</span>
-          <select id="qTimerSel" class="btn sm" style="min-height:34px;padding:4px 8px;">
-            <option value="30">⏱ 30 sn</option>
-            <option value="60" selected>⏱ 60 sn</option>
-            <option value="0">♾️ Süresiz</option>
-          </select>
-          <button class="btn sm" id="btnTimerToggle">⏸ Duraklat</button>
-          <button class="btn sm" id="btnTurnSwitch">Sıra: A Takımı</button>
-        </div>
-        <div class="timer-bar-wrap"><div class="timer-bar" id="qTimerBar"></div></div>
-        <span style="font-weight:900;font-size:16px;min-width:52px;text-align:right;font-variant-numeric:tabular-nums;" id="qTimerText">60 sn</span>
-      </div>
-
-      <div class="quiz-body">
-        <div class="quiz-preview-card">
-          <canvas class="quiz-preview-canvas" id="quizCanvas"></canvas>
-          <div id="quizViewsWrap" style="display:none;"></div>
-          <button class="btn amber" id="btnProof3D">🔍 3B'de Kanıtla (Etkileşimli Döndür)</button>
-        </div>
-
-        <div class="quiz-q-card">
-          <div class="q-meta">
-            <span class="q-tag" id="qTag">Konu</span>
-            <span style="font-size:12px;font-weight:700;color:var(--muted);" id="qScoreHint">Doğru cevap +10 puan</span>
-          </div>
-          <h2 class="q-text" id="qText"></h2>
-          <div class="q-options" id="qOptions"></div>
-          <div id="qExplainBox" class="feedback-banner info" style="display:none;"></div>
-          <div class="q-actions">
-            <div style="display:flex;gap:6px;">
-              <button class="btn sm" id="btnQuizPrev">⬅ Önceki</button>
-              <button class="btn sm danger" id="btnQuizReset">🔄 Yarışmayı Sıfırla</button>
+      <!-- Ölçü Kontrolleri -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4 pt-4 border-t border-slate-100">
+        <!-- Genişlik (a) -->
+        <div class="bg-blue-50/60 border border-blue-100 rounded-xl p-3">
+          <div class="flex items-center justify-between mb-2">
+            <label for="dimW" class="text-xs font-bold text-blue-900 flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block"></span>
+              <span id="labelW">Taban Ayrıtı (a)</span>
+            </label>
+            <div class="flex items-center gap-1">
+              <input id="numW" type="number" min="1" max="15" step="1" class="w-14 text-center text-sm font-bold text-blue-700 bg-white border border-blue-200 rounded-lg py-0.5 outline-none focus:ring-2 focus:ring-blue-400" />
+              <span class="unit-text text-xs font-semibold text-blue-700">cm</span>
             </div>
-            <button class="btn primary" id="btnQuizNext">Sonraki Soru ➡</button>
+          </div>
+          <input id="dimW" type="range" min="1" max="15" step="1" class="w-full slider-custom slider-blue" />
+        </div>
+
+        <!-- Derinlik (b) -->
+        <div id="groupD" class="bg-amber-50/60 border border-amber-100 rounded-xl p-3 transition-opacity">
+          <div class="flex items-center justify-between mb-2">
+            <label for="dimD" class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-600 inline-block"></span>
+              <span id="labelD">Derinlik / En (b)</span>
+            </label>
+            <div class="flex items-center gap-1">
+              <input id="numD" type="number" min="1" max="15" step="1" class="w-14 text-center text-sm font-bold text-amber-700 bg-white border border-amber-200 rounded-lg py-0.5 outline-none focus:ring-2 focus:ring-amber-400" />
+              <span class="unit-text text-xs font-semibold text-amber-700">cm</span>
+            </div>
+          </div>
+          <input id="dimD" type="range" min="1" max="15" step="1" class="w-full slider-custom slider-amber" />
+        </div>
+
+        <!-- Yükseklik (h) -->
+        <div id="groupH" class="bg-emerald-50/60 border border-emerald-100 rounded-xl p-3 transition-opacity">
+          <div class="flex items-center justify-between mb-2">
+            <label for="dimH" class="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span>
+              <span id="labelH">Yükseklik (h)</span>
+            </label>
+            <div class="flex items-center gap-1">
+              <input id="numH" type="number" min="1" max="15" step="1" class="w-14 text-center text-sm font-bold text-emerald-700 bg-white border border-emerald-200 rounded-lg py-0.5 outline-none focus:ring-2 focus:ring-emerald-400" />
+              <span class="unit-text text-xs font-semibold text-emerald-700">cm</span>
+            </div>
+          </div>
+          <input id="dimH" type="range" min="1" max="15" step="1" class="w-full slider-custom slider-emerald" />
+        </div>
+      </div>
+    </section>
+
+    <!-- SEKME 1: 3D ATÖLYE -->
+    <section id="tab-studio" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Sol: 3D Sahne + Katlama -->
+      <div class="lg:col-span-8 flex flex-col gap-4">
+        <div class="glass-card rounded-2xl p-3 sm:p-4 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 id="activeNetTitle" class="text-sm sm:text-base font-bold text-slate-900">1-4-1 (Klasik Haç)</h2>
+              <p class="text-xs text-slate-500">Sürükleyerek döndürün • Tekerlekle yakınlaştırın</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="resetCamBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1">
+                <i data-lucide="compass" class="w-3.5 h-3.5"></i> Sıfırla
+              </button>
+              <button id="viewTopBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1">
+                <i data-lucide="eye" class="w-3.5 h-3.5"></i> Üstten Bak
+              </button>
+            </div>
+          </div>
+
+          <div id="threeContainer" class="relative w-full h-[360px] sm:h-[440px] rounded-2xl overflow-hidden bg-gradient-to-b from-slate-50 to-indigo-50/40 border border-slate-200">
+            <!-- WebGL canvas buraya eklenir -->
+            <div class="absolute top-3 left-3 pointer-events-none flex flex-wrap gap-1.5">
+              <span class="px-2.5 py-1 rounded-full bg-white/90 backdrop-blur border border-slate-200 text-[11px] font-bold text-slate-700 shadow-sm" id="foldBadge">Kapalı: %100</span>
+              <span class="px-2.5 py-1 rounded-full bg-indigo-600/90 backdrop-blur text-[11px] font-bold text-white shadow-sm" id="sceneAreaBadge">Yüzey Alanı: 96 cm²</span>
+            </div>
+          </div>
+
+          <!-- Katlama Kontrolleri -->
+          <div class="mt-4 bg-violet-50/70 border border-violet-100 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center gap-3">
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="animateFoldBtn" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+                <i id="animateFoldIcon" data-lucide="play" class="w-4 h-4"></i>
+                <span id="animateFoldText">Aç / Kapat</span>
+              </button>
+              <button id="snapOpenBtn" class="px-2.5 py-2 rounded-xl bg-white hover:bg-violet-100 text-violet-700 border border-violet-200 text-xs font-bold transition">Açık</button>
+              <button id="snapCloseBtn" class="px-2.5 py-2 rounded-xl bg-white hover:bg-violet-100 text-violet-700 border border-violet-200 text-xs font-bold transition">Kapalı</button>
+            </div>
+            <div class="flex-1 flex items-center gap-3">
+              <span class="text-[11px] font-bold text-violet-700 uppercase">Kapalı</span>
+              <input id="foldSlider" type="range" min="0" max="100" value="65" class="w-full slider-custom slider-fold" />
+              <span class="text-[11px] font-bold text-violet-700 uppercase">Açık</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Açınım Çeşitleri Hızlı Seçici -->
+        <div class="glass-card rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+              <i data-lucide="layers" class="w-4 h-4 text-indigo-600"></i>
+              Açınım Çeşitleri
+              <span id="netCountBadge" class="ml-1 px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-bold">11 Çeşit</span>
+            </h3>
+            <span class="text-xs text-slate-500">Seçtiğiniz açınım 3D'de anında katlanır</span>
+          </div>
+          <div id="netPickerGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5"></div>
+        </div>
+      </div>
+
+      <!-- Sağ: Yüzey Alanı Hesaplama Paneli -->
+      <div class="lg:col-span-4 flex flex-col gap-4">
+        <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-1.5">
+              <i data-lucide="calculator" class="w-4 h-4 text-indigo-600"></i>
+              Yüzey Alanı Hesabı
+            </h2>
+            <button id="toggleAnswerBtn" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1">
+              <i id="toggleAnswerIcon" data-lucide="eye-off" class="w-3.5 h-3.5"></i>
+              <span id="toggleAnswerText">Gizle</span>
+            </button>
+          </div>
+
+          <!-- Formül Kutusu -->
+          <div class="rounded-xl bg-slate-900 text-white p-3.5">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-1">Genel Formül</div>
+            <div id="formulaText" class="text-base sm:text-lg font-extrabold tracking-tight">Alan = 6 × a²</div>
+            <div id="formulaSub" class="text-xs text-slate-300 mt-1">Küpün 6 eş kare yüzü vardır.</div>
+          </div>
+
+          <!-- Adım Adım Yüzeyler -->
+          <div id="areaBreakdown" class="flex flex-col gap-2.5"></div>
+
+          <!-- Toplam Alan -->
+          <div id="totalAreaBox" class="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white p-4 flex items-center justify-between shadow-sm">
+            <div>
+              <div class="text-xs font-medium text-indigo-100">Toplam Yüzey Alanı</div>
+              <div id="totalAreaFormula" class="text-xs text-indigo-200 mt-0.5 font-mono"></div>
+            </div>
+            <div id="totalAreaValue" class="text-2xl sm:text-3xl font-extrabold tracking-tight">96 cm²</div>
+          </div>
+
+          <!-- Hızlı Öğrenci Bilgisi -->
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 grid grid-cols-3 gap-2 text-center">
+            <div>
+              <div class="text-lg font-extrabold text-slate-800">6</div>
+              <div class="text-[11px] font-medium text-slate-500">Yüz</div>
+            </div>
+            <div>
+              <div class="text-lg font-extrabold text-slate-800">12</div>
+              <div class="text-[11px] font-medium text-slate-500">Ayrıt</div>
+            </div>
+            <div>
+              <div class="text-lg font-extrabold text-slate-800">8</div>
+              <div class="text-[11px] font-medium text-slate-500">Köşe</div>
+            </div>
+          </div>
+
+          <!-- Hacim Bonus -->
+          <div class="rounded-xl bg-sky-50 border border-sky-100 px-3.5 py-2.5 flex items-center justify-between text-xs">
+            <span class="font-semibold text-sky-900">Hacim (Bilgi Amaçlı):</span>
+            <span id="volumeValue" class="font-extrabold text-sky-700 text-sm">64 cm³</span>
           </div>
         </div>
       </div>
-    </div>
-  </section>
-</main>
+    </section>
 
-<!-- SELF-TEST MODAL -->
-<div class="modal-backdrop" id="testModal">
-  <div class="modal">
-    <div class="modal-head">
-      <span>🧪 3B Motor & Geometri Otomatik Doğrulama Raporu</span>
-      <button class="modal-close" data-close="testModal">×</button>
-    </div>
-    <div class="modal-body" id="testModalBody"></div>
-  </div>
-</div>
+    <!-- SEKME 2: 2D AÇINIM & YAZDIRMA -->
+    <section id="tab-net2d" class="tab-panel hidden">
+      <div id="printArea" class="glass-card rounded-2xl p-4 sm:p-6">
+        <div class="no-print flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">2D Orantılı Açınım Şeması</h2>
+            <p class="text-xs text-slate-500">Seçtiğiniz ölçülere göre kareli kağıt üzerinde birebir orantılı çizim</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="printNetBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+              <i data-lucide="printer" class="w-4 h-4"></i> Yazdır (Kes &amp; Katla)
+            </button>
+          </div>
+        </div>
 
-<!-- 3B PROOF MODAL -->
-<div class="modal-backdrop" id="proofModal">
-  <div class="modal">
-    <div class="modal-head">
-      <span id="proofModalTitle">🔍 3B Kanıt Sahnesi</span>
-      <button class="modal-close" data-close="proofModal">×</button>
-    </div>
-    <div class="modal-body">
-      <div class="proof-canvas-wrap">
-        <canvas id="proofCanvas"></canvas>
-        <div class="stage-hud-top">
-          <div class="hud-group" id="proofNote"></div>
-          <div class="hud-group">
-            <button class="cam-btn" data-cam="proof" data-v="front">Ön</button>
-            <button class="cam-btn" data-cam="proof" data-v="top">Üst</button>
-            <button class="cam-btn" data-cam="proof" data-v="right">Sağ</button>
-            <button class="cam-btn" data-cam="proof" data-v="left">Sol</button>
-            <button class="cam-btn" data-cam="proof" data-v="back">Arka</button>
-            <button class="cam-btn" data-cam="proof" data-v="iso">İzo</button>
+        <div class="hidden print:block mb-4 border-b pb-2">
+          <h2 id="printTitle" class="text-xl font-bold text-slate-900">Prizma Açınımı</h2>
+          <p id="printSubtitle" class="text-sm text-slate-600"></p>
+        </div>
+
+        <div class="grid-bg rounded-2xl border border-slate-200 p-4 sm:p-6 flex items-center justify-center min-h-[420px]">
+          <svg id="net2dSvg" viewBox="0 0 800 500" class="w-full h-auto max-h-[520px]"></svg>
+        </div>
+
+        <div id="net2dLegend" class="mt-4 flex flex-wrap items-center justify-center gap-3 text-xs font-semibold text-slate-700"></div>
+      </div>
+    </section>
+
+    <!-- SEKME 3: TÜM AÇINIMLAR GALERİSİ -->
+    <section id="tab-gallery" class="tab-panel hidden">
+      <div class="glass-card rounded-2xl p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+          <div>
+            <h2 id="galleryTitle" class="text-base sm:text-lg font-bold text-slate-900">Küpün 11 Farklı Açınımı</h2>
+            <p class="text-xs text-slate-500">Herhangi bir açınıma tıklayarak 3D Atölyede katlayıp inceleyebilirsiniz.</p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold" id="galleryBadge">11 Geçerli Açınım</span>
+        </div>
+        <div id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- SEKME 4: ALIŞTIRMA & KENDİN HESAPLA -->
+    <section id="tab-quiz" class="tab-panel hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 glass-card rounded-2xl p-5 sm:p-6 flex flex-col gap-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="trophy" class="w-5 h-5 text-amber-500"></i>
+                Kendin Hesapla &amp; Kontrol Et
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">Soruyu çöz, cevabını yaz ve doğru mu anında gör!</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-700 text-xs font-bold">Doğru: <span id="quizScore">0</span></span>
+              <span class="px-3 py-1 rounded-full bg-amber-50 border border-amber-100 text-amber-700 text-xs font-bold">Seri: <span id="quizStreak">0</span> 🔥</span>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-gradient-to-br from-indigo-50 to-violet-50 border border-indigo-100 p-5">
+            <div class="flex items-center justify-between mb-2">
+              <span id="quizTypeBadge" class="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-[11px] font-bold">Dikdörtgenler Prizması</span>
+              <button id="quizRandomBtn" class="px-3 py-1.5 rounded-lg bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold transition flex items-center gap-1">
+                <i data-lucide="shuffle" class="w-3.5 h-3.5"></i> Yeni Soru
+              </button>
+            </div>
+            <p id="quizPrompt" class="text-base sm:text-lg font-bold text-slate-900 leading-snug mt-2"></p>
+            <div id="quizSvgWrap" class="mt-4 flex justify-center">
+              <svg id="quizSvg" viewBox="0 0 360 190" class="w-full max-w-sm h-auto"></svg>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3">
+            <div class="flex-1 flex items-center bg-white border-2 border-slate-200 focus-within:border-indigo-500 rounded-xl overflow-hidden transition">
+              <input id="quizInput" type="number" placeholder="Yüzey alanını yazın..." class="w-full px-4 py-3 text-base font-bold text-slate-900 outline-none" />
+              <span id="quizUnitLabel" class="px-3.5 py-3 bg-slate-50 text-sm font-bold text-slate-500 border-l border-slate-200">cm²</span>
+            </div>
+            <button id="quizCheckBtn" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2 shrink-0">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i> Kontrol Et
+            </button>
+          </div>
+
+          <div id="quizFeedback" class="hidden rounded-xl p-4 text-sm font-medium border"></div>
+        </div>
+
+        <!-- Sağ: Prizma Açınımı Kuralları & İpuçları -->
+        <div class="lg:col-span-5 glass-card rounded-2xl p-5 sm:p-6 flex flex-col gap-4">
+          <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="lightbulb" class="w-5 h-5 text-amber-500"></i>
+            Hızlı Çözüm İpuçları
+          </h3>
+          <div class="flex flex-col gap-3 text-sm text-slate-600">
+            <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-100">
+              <div class="font-bold text-blue-900 mb-1">1. Küp (6 eş kare)</div>
+              <p class="text-xs leading-relaxed">Tek bir yüzün alanını bul (<em>a × a</em>) ve <strong>6 ile çarp</strong>. Küpün tam <strong>11 farklı geçerli açınımı</strong> vardır!</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-100">
+              <div class="font-bold text-emerald-900 mb-1">2. Kare Prizma</div>
+              <p class="text-xs leading-relaxed">2 eş kare taban (<em>2 × a²</em>) + 4 eş dikdörtgen yan yüz (<em>4 × a × h</em>) toplamıdır.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-100">
+              <div class="font-bold text-amber-900 mb-1">3. Dikdörtgenler Prizması</div>
+              <p class="text-xs leading-relaxed">Karşılıklı yüzler eştir! 3 farklı yüzün alanını hesapla, topla ve <strong>2 ile çarp</strong>: <em>2 × (a·b + a·h + b·h)</em></p>
+            </div>
+            <button id="useCurrentInQuizBtn" class="mt-2 w-full py-2.5 px-4 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition flex items-center justify-center gap-1.5">
+              <i data-lucide="arrow-right-circle" class="w-4 h-4"></i>
+              Atölyedeki Şekli Soruya Dönüştür
+            </button>
           </div>
         </div>
       </div>
-      <div style="font-size:13px;color:var(--muted);font-weight:600;" id="proofCaption"></div>
+    </section>
+
+  </main>
+
+  <footer class="no-print border-t border-slate-200 bg-white mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>Prizma Atölyesi — 7. Sınıf Matematik Etkileşimli Uygulaması</span>
+      <span>Küp (11 açınım) • Kare Prizma (8 açınım) • Dikdörtgenler Prizması (8 açınım)</span>
     </div>
-  </div>
-</div>
+  </footer>
 
 <script>
 (() => {
-"use strict";
-
-/* =====================================================================
-   DOĞRULANMIŞ VERİ SETİ (Python MILP + Görünüm Simetri Testlerinden Geçti)
-   ===================================================================== */
-const APP_DATA = {"missions": [{"id": 1, "difficulty": "Kolay", "title": "İki Kuleli Köprü", "hint": "Tek bir benzersiz çözüm vardır! Üç görünümü incele.", "minCount": 6, "maxCount": 6, "minCubes": [[1, 0, 2], [1, 1, 2], [1, 2, 2], [2, 0, 2], [3, 0, 2], [3, 1, 2]], "maxCubes": [[1, 0, 2], [1, 1, 2], [1, 2, 2], [2, 0, 2], [3, 0, 2], [3, 1, 2]], "front": [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 1, 0, 0, 0], [0, 1, 0, 1, 0], [0, 1, 1, 1, 0]], "right": [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 1, 0, 0], [0, 0, 1, 0, 0], [0, 0, 1, 0, 0]], "top": [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 1, 1, 1, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]}, {"id": 2, "difficulty": "Kolay", "title": "İkiz Çapraz Blok", "hint": "Aynı görünümleri hem 6 hem 8 küple oluşturabilirsin!", "minCount": 6, "maxCount": 8, "minCubes": [[1, 0, 1], [1, 0, 2], [1, 1, 1], [2, 0, 1], [2, 0, 2], [2, 1, 2]], "maxCubes": [[1, 0, 1], [1, 0, 2], [1, 1, 1], [1, 1, 2], [2, 0, 1], [2, 0, 2], [2, 1, 1], [2, 1, 2]], "front": [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 1, 1, 0, 0], [0, 1, 1, 0, 0]], "right": [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 1, 1, 0], [0, 0, 1, 1, 0]], "top": [[0, 0, 0, 0, 0], [0, 1, 1, 0, 0], [0, 1, 1, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]}, {"id": 3, "difficulty": "Orta", "title": "Çapraz Kuleler", "hint": "Üstten görünümdeki 4 köşe sütunun yüksekliklerini dikkatle eşleştir!", "minCount": 9, "maxCount": 13, "minCubes": [[1, 0, 1], [1, 0, 3], [1, 1, 3], [1, 2, 3], [2, 0, 2], [3, 0, 1], [3, 0, 3], [3, 1, 1], [3, 2, 1]], "maxCubes": [[1, 0, 1], [1, 0, 3], [1, 1, 1], [1, 1, 3], [1, 2, 1], [1, 2, 3], [2, 0, 2], [3, 0, 1], [3, 0, 3], [3, 1, 1], [3, 1, 3], [3, 2, 1], [3, 2, 3]], "front": [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 1, 0, 1, 0], [0, 1, 0, 1, 0], [0, 1, 1, 1, 0]], "right": [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 1, 0, 1, 0], [0, 1, 0, 1, 0], [0, 1, 1, 1, 0]], "top": [[0, 0, 0, 0, 0], [0, 1, 0, 1, 0], [0, 0, 1, 0, 0], [0, 1, 0, 1, 0], [0, 0, 0, 0, 0]]}, {"id": 4, "difficulty": "Orta", "title": "Piramit İzleri", "hint": "Ortadaki sütun diğerlerinden gizleniyor olabilir. En az ve en çok küpü bul!", "minCount": 13, "maxCount": 19, "minCubes": [[1, 0, 1], [1, 0, 2], [1, 0, 3], [1, 1, 1], [2, 0, 1], [2, 0, 2], [2, 0, 3], [2, 1, 2], [2, 2, 2], [3, 0, 1], [3, 0, 2], [3, 0, 3], [3, 1, 3]], "maxCubes": [[1, 0, 1], [1, 0, 2], [1, 0, 3], [1, 1, 1], [1, 1, 2], [1, 1, 3], [2, 0, 1], [2, 0, 2], [2, 0, 3], [2, 1, 1], [2, 1, 2], [2, 1, 3], [2, 2, 2], [3, 0, 1], [3, 0, 2], [3, 0, 3], [3, 1, 1], [3, 1, 2], [3, 1, 3]], "front": [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 1, 0, 0], [0, 1, 1, 1, 0], [0, 1, 1, 1, 0]], "right": [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 1, 0, 0], [0, 1, 1, 1, 0], [0, 1, 1, 1, 0]], "top": [[0, 0, 0, 0, 0], [0, 1, 1, 1, 0], [0, 1, 1, 1, 0], [0, 1, 1, 1, 0], [0, 0, 0, 0, 0]]}, {"id": 5, "difficulty": "Zor", "title": "Avlulu Blok", "hint": "İçi boş avlu görüntüsüne aldanma; yükseklik çakışmalarını çöz!", "minCount": 12, "maxCount": 17, "minCubes": [[1, 0, 1], [1, 0, 2], [1, 0, 3], [1, 1, 1], [1, 2, 1], [2, 0, 1], [2, 0, 3], [2, 1, 3], [3, 0, 1], [3, 0, 2], [3, 0, 3], [3, 1, 2]], "maxCubes": [[1, 0, 1], [1, 0, 2], [1, 0, 3], [1, 1, 1], [1, 1, 2], [1, 1, 3], [1, 2, 1], [2, 0, 1], [2, 0, 3], [2, 1, 1], [2, 1, 3], [3, 0, 1], [3, 0, 2], [3, 0, 3], [3, 1, 1], [3, 1, 2], [3, 1, 3]], "front": [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 1, 0, 0, 0], [0, 1, 1, 1, 0], [0, 1, 1, 1, 0]], "right": [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 1, 0], [0, 1, 1, 1, 0], [0, 1, 1, 1, 0]], "top": [[0, 0, 0, 0, 0], [0, 1, 1, 1, 0], [0, 1, 0, 1, 0], [0, 1, 1, 1, 0], [0, 0, 0, 0, 0]]}, {"id": 6, "difficulty": "Zor", "title": "İki Katmanlı Kale", "hint": "Tüm kulelerin önden ve sağdan yüksekliklerini birlikte sağla.", "minCount": 17, "maxCount": 23, "minCubes": [[0, 0, 1], [0, 0, 2], [0, 0, 3], [0, 1, 1], [0, 2, 1], [1, 0, 1], [1, 0, 3], [1, 1, 1], [2, 0, 1], [2, 0, 3], [2, 1, 1], [3, 0, 1], [3, 0, 2], [3, 0, 3], [3, 1, 3], [3, 2, 3], [3, 3, 3]], "maxCubes": [[0, 0, 1], [0, 0, 2], [0, 0, 3], [0, 1, 1], [0, 1, 3], [0, 2, 1], [0, 2, 3], [1, 0, 1], [1, 0, 3], [1, 1, 1], [1, 1, 3], [2, 0, 1], [2, 0, 3], [2, 1, 1], [2, 1, 3], [3, 0, 1], [3, 0, 2], [3, 0, 3], [3, 1, 1], [3, 1, 3], [3, 2, 1], [3, 2, 3], [3, 3, 3]], "front": [[0, 0, 0, 0, 0], [0, 0, 0, 1, 0], [1, 0, 0, 1, 0], [1, 1, 1, 1, 0], [1, 1, 1, 1, 0]], "right": [[0, 0, 0, 0, 0], [0, 1, 0, 0, 0], [0, 1, 0, 1, 0], [0, 1, 0, 1, 0], [0, 1, 1, 1, 0]], "top": [[0, 0, 0, 0, 0], [1, 1, 1, 1, 0], [1, 0, 0, 1, 0], [1, 1, 1, 1, 0], [0, 0, 0, 0, 0]]}], "drawTasks": [{"id": 1, "difficulty": "Kolay", "title": "Önden Görünüm · Basit L", "view": "front", "cubes": [[1, 0, 2], [1, 0, 3], [1, 1, 2], [2, 0, 2], [3, 0, 2]]}, {"id": 2, "difficulty": "Kolay", "title": "Sağdan Görünüm · Dikkat!", "view": "right", "cubes": [[1, 0, 2], [1, 0, 3], [1, 1, 2], [2, 0, 2], [3, 0, 2]]}, {"id": 3, "difficulty": "Kolay", "title": "Üstten Görünüm · Köşe Merdiven", "view": "top", "cubes": [[1, 0, 1], [1, 1, 1], [1, 2, 1], [2, 0, 1], [2, 0, 2], [2, 0, 3], [2, 1, 1], [3, 0, 1]]}, {"id": 4, "difficulty": "Orta", "title": "Soldan Görünüm · Ayna Dikkat", "view": "left", "cubes": [[1, 0, 1], [1, 1, 1], [1, 2, 1], [2, 0, 1], [2, 0, 2], [2, 0, 3], [2, 1, 1], [3, 0, 1]]}, {"id": 5, "difficulty": "Orta", "title": "Arkadan Görünüm · Asimetrik Kule", "view": "back", "cubes": [[1, 0, 1], [1, 1, 1], [2, 0, 1], [2, 0, 2], [2, 1, 2], [2, 2, 2], [3, 0, 2]]}, {"id": 6, "difficulty": "Orta", "title": "Sağdan Görünüm · Köprülü Blok", "view": "right", "cubes": [[1, 0, 1], [1, 1, 1], [1, 2, 1], [2, 0, 1], [2, 0, 2], [2, 1, 2], [3, 0, 1], [3, 1, 1]]}, {"id": 7, "difficulty": "Zor", "title": "Önden Görünüm · Katmanlı Yapı", "view": "front", "cubes": [[1, 0, 1], [1, 0, 2], [1, 0, 3], [1, 1, 1], [1, 2, 1], [2, 0, 1], [2, 0, 2], [2, 1, 1], [3, 0, 1], [3, 1, 1]]}], "quiz": [{"id": 1, "tag": "Küp Sayısı & Görünüm", "text": "Gösterilen eş küp yapısının ÖNDEN görünümünde toplam kaç birim kare boyalıdır?", "showViews": false, "cubes": [[1, 0, 2], [1, 0, 3], [1, 1, 2], [2, 0, 2], [3, 0, 2]], "options": ["3", "4", "5", "6"], "answer": 1, "explain": "Yapıda toplam 5 küp vardır; ancak öndeki ayak küpü arkasındaki küple aynı sütunda olduğundan önden görünümde 4 birim kare görünür."}, {"id": 2, "tag": "Ayna Simetrisi", "text": "Bir eş küp yapısının SAĞDAN görünümü biliniyorsa, SOLDAN görünümü aşağıdakilerden hangisidir?", "showViews": true, "viewMode": "right", "cubes": [[1, 0, 2], [1, 0, 3], [1, 1, 2], [2, 0, 2], [3, 0, 2]], "options": ["Sağdan görünümün aynısıdır", "Sağdan görünümün 90° döndürülmüş hâlidir", "Sağdan görünümün yatay simetriğidir (aynası)", "Üstten görünümün ters çevrilmiş hâlidir"], "answer": 2, "explain": "Yapıya sağdan baktığımızda ön taraf solda, arka taraf sağda kalır; soldan baktığımızda ise ön taraf sağda, arka taraf soldadır. Bu yüzden ikisi birbirinin yatay aynasıdır."}, {"id": 3, "tag": "En Az / En Çok Küp", "text": "Verilen Önden, Sağdan ve Üstten görünümleri sağlayan tabandan destekli yapı EN ÇOK kaç eş küpten oluşabilir?", "showViews": true, "viewMode": "all3", "cubes": [[1, 0, 1], [1, 0, 2], [1, 1, 1], [2, 0, 1], [2, 0, 2], [2, 1, 2]], "options": ["6", "7", "8", "9"], "answer": 2, "explain": "2×2 tabanlı her sütunda 2 küp yüksekliği mümkündür (2×2×2 = 8 küp). Çapraz yerleştirilen 6 küp de aynı üç görünümü verir, ancak en çok küp sayısı 8'dir."}, {"id": 4, "tag": "En Az / En Çok Küp", "text": "Aynı üç görünümü (Önden, Sağdan, Üstten) sağlayan tabandan destekli yapı EN AZ kaç eş küpten oluşabilir?", "showViews": true, "viewMode": "all3", "cubes": [[1, 0, 1], [1, 0, 2], [1, 1, 1], [2, 0, 1], [2, 0, 2], [2, 1, 2]], "options": ["4", "5", "6", "8"], "answer": 2, "explain": "Tabandaki 4 kare mutlaka dolu olmalıdır (üstten görünüm). Önden ve sağdan yükseklik 2'yi sağlamak için çapraz iki sütuna 1'er küp eklemek yeterlidir: 4 + 2 = 6 küp."}, {"id": 5, "tag": "Gizli Küp & Görünüm Değişimi", "text": "Gösterilen yapıda en uzun kulenin (sol tarafta 3 katlı) hemen ARKASINDAKİ zemin karesine 1 küp eklenirse hangi görünüm DEĞİŞMEZ?", "showViews": false, "cubes": [[0, 0, 2], [1, 0, 2], [1, 1, 2], [1, 2, 2], [2, 0, 2], [3, 0, 2], [3, 1, 2], [4, 0, 2]], "highlightCube": [1, 0, 1], "highlightMode": "ghost", "options": ["Üstten görünüm", "Sağdan görünüm", "Soldan görünüm", "Önden görünüm"], "answer": 3, "explain": "Kule (x=1, y=0, z=2) arkasındaki (x=1, y=0, z=1) karesini tamamen kapattığı için Önden görünüm değişmez; Üstten, Sağdan ve Soldan görünümler ise değişir."}, {"id": 6, "tag": "Görünüm Koruma", "text": "Bu 14 küplü yapıda kırmızıyla işaretli (ortadaki üst kat) küp çıkarılırsa Önden, Arkadan, Sağdan, Soldan ve Üstten görünümlerden kaç tanesi DEĞİŞİR?", "showViews": false, "cubes": [[1, 0, 1], [1, 0, 2], [1, 0, 3], [1, 1, 2], [2, 0, 1], [2, 0, 2], [2, 0, 3], [2, 1, 1], [2, 1, 2], [2, 1, 3], [3, 0, 1], [3, 0, 2], [3, 0, 3], [3, 1, 2]], "highlightCube": [2, 1, 2], "highlightMode": "target", "options": ["Hiçbiri değişmez (0)", "Yalnız Üstten değişir (1)", "Yalnız Önden ve Arkadan değişir (2)", "Beşi de değişir (5)"], "answer": 0, "explain": "Ortadaki üst küp dört yandan diğer üst kat küplerinin arkasında kalır; çıkarıldığında altında taban küpü hâlâ bulunduğu için Üstten görünüm de dâhil 5 görünümün hiçbiri değişmez!"}, {"id": 7, "tag": "Küp Sayısı & Üstten Görünüm", "text": "Üstten görünümde boyalı kare sayısı, yapıdaki toplam eş küp sayısı hakkında ne söyler?", "showViews": false, "cubes": [[1, 0, 1], [1, 0, 2], [1, 0, 3], [1, 1, 1], [1, 2, 1], [2, 0, 1], [2, 0, 2], [2, 1, 1], [3, 0, 1], [3, 1, 1]], "options": ["Toplam küp sayısına her zaman eşittir", "Toplam küp sayısı, üstten boyalı kare sayısından az olamaz", "Toplam küp sayısının her zaman yarısıdır", "Toplam küp sayısından her zaman büyüktür"], "answer": 1, "explain": "Tabandaki her dolu sütun üstten 1 kare oluşturur. Üzerinde ek küpler olabileceği için toplam küp sayısı ≥ üstten boyalı kare sayısıdır. Bu yapıda üstten 6 kare görünür ama 10 küp vardır!"}, {"id": 8, "tag": "Simetri Analizi", "text": "Gösterilen haç tabanlı kule yapısında aşağıdakilerden hangisi DOĞRUDUR?", "showViews": false, "cubes": [[1, 0, 2], [2, 0, 1], [2, 0, 2], [2, 0, 3], [2, 1, 2], [2, 2, 2], [3, 0, 2]], "options": ["Önden ve Arkadan görünümler birbirinin aynısıdır", "Sağdan görünümde yalnızca 2 birim kare vardır", "Üstten görünümde 7 birim kare boyalıdır", "Önden ve Sağdan görünümler tamamen farklıdır"], "answer": 0, "explain": "Yapı her iki yatay eksende de simetrik olduğundan Önden = Arkadan ve Sağdan = Soldan görünümler tıpatıp aynıdır."}, {"id": 9, "tag": "Görünüm Okuma", "text": "Gösterilen yapının SAĞDAN görünümünde toplam kaç birim kare boyalıdır?", "showViews": false, "cubes": [[1, 0, 1], [1, 0, 2], [1, 0, 3], [1, 1, 1], [1, 2, 1], [2, 0, 1], [2, 0, 2], [2, 1, 1], [3, 0, 1], [3, 1, 1]], "options": ["4", "5", "6", "7"], "answer": 1, "explain": "Sağdan bakınca her satırda en yüksek sütun kadar kare görünür. Bu yapıda önden 7, üstten 6, sağdan ise 5 birim kare görünür."}, {"id": 10, "tag": "En Az / En Çok Küp", "text": "Verilen Önden, Sağdan ve Üstten görünümlerini sağlayan bu 13 küplü yapının oluşturabileceği EN ÇOK küp sayısı kaçtır?", "showViews": true, "viewMode": "all3", "cubes": [[1, 0, 1], [1, 0, 2], [1, 0, 3], [1, 1, 1], [2, 0, 1], [2, 0, 2], [2, 0, 3], [2, 1, 2], [2, 1, 3], [2, 2, 2], [3, 0, 1], [3, 0, 2], [3, 0, 3]], "options": ["14", "15", "16", "18"], "answer": 2, "explain": "Taban 3×3=9 küp, önden ve sağdan yükseklik kısıtlarına uyan maksimum dolu sütunlar eklendiğinde en çok 16 küp elde edilir."}, {"id": 11, "tag": "Görünüm Eşleştirme", "text": "Önden ve Arkadan görünümler arasındaki ilişki hangi kurala uyar?", "showViews": true, "viewMode": "front", "cubes": [[1, 0, 1], [1, 1, 1], [1, 2, 1], [2, 0, 1], [2, 0, 2], [2, 0, 3], [2, 1, 1], [3, 0, 1]], "options": ["Arkadan görünüm, önden görünümün dikey (üst-alt) tersidir", "Arkadan görünüm, önden görünümün yatay (sağ-sol) simetriğidir", "Arkadan görünüm her zaman sağdan görünüme eşittir", "Arkadan ve önden görünüm hiçbir ilişkili değildir"], "answer": 1, "explain": "Yapının arkasına geçtiğimizde üst katlar yine üstte kalır ama sağ ve sol yer değiştirir; yani arkadan görünüm, önden görünümün yatay aynasıdır."}, {"id": 12, "tag": "En Az / En Çok Küp", "text": "Gösterilen 14 küplü yapının üç görünümünü (Önden, Sağdan, Üstten) koruyarak tabandan destekli EN AZ kaç küple kurabiliriz?", "showViews": true, "viewMode": "all3", "cubes": [[1, 0, 1], [1, 0, 2], [1, 0, 3], [1, 1, 2], [2, 0, 1], [2, 0, 2], [2, 0, 3], [2, 1, 1], [2, 1, 2], [2, 1, 3], [3, 0, 1], [3, 0, 2], [3, 0, 3], [3, 1, 2]], "options": ["10", "12", "13", "14"], "answer": 1, "explain": "Taban 9 küp mutlaka gereklidir. Üst katta hem önden hem sağdan aynı yükseklikleri sağlamak için 3 sütuna 1'er küp yeterlidir: 9 + 3 = 12 küp!"}], "presets": {"L-Blok": [[1, 0, 1], [1, 1, 1], [1, 2, 1], [1, 0, 2], [1, 0, 3], [2, 0, 3], [3, 0, 3]], "Basamaklı": [[1, 0, 3], [2, 0, 3], [3, 0, 3], [1, 0, 2], [2, 0, 2], [3, 0, 2], [1, 1, 2], [2, 1, 2], [3, 1, 2], [1, 0, 1], [2, 0, 1], [3, 0, 1], [1, 1, 1], [2, 1, 1], [3, 1, 1], [1, 2, 1], [2, 2, 1], [3, 2, 1]], "İki Kule": [[1, 0, 2], [1, 1, 2], [1, 2, 2], [2, 0, 2], [3, 0, 2], [3, 1, 2]], "Haç Kule": [[1, 0, 2], [2, 0, 2], [3, 0, 2], [2, 1, 2], [2, 2, 2], [2, 0, 1], [2, 0, 3]], "Çapraz 2×2": [[1, 0, 1], [2, 0, 1], [1, 0, 2], [2, 0, 2], [1, 1, 1], [2, 1, 2]], "Gizli Merkez": [[1, 0, 1], [1, 0, 2], [1, 0, 3], [1, 1, 2], [2, 0, 1], [2, 0, 2], [2, 0, 3], [2, 1, 1], [2, 1, 2], [2, 1, 3], [3, 0, 1], [3, 0, 2], [3, 0, 3], [3, 1, 2]]}};
-
-const GRID_N = 5;
-const GRID_H = 5;
-const PALETTE = [
-  "#3b82f6", // Gök Mavisi
-  "#10b981", // Zümrüt
-  "#f59e0b", // Kehribar
-  "#ef4444", // Mercan
-  "#8b5cf6", // Menekşe
-  "#06b6d4", // Turkuaz
-];
-
-/* =====================================================================
-   SES MOTORU (Web Audio API — %100 Çevrimdışı)
-   ===================================================================== */
-let audioCtx = null;
-let soundOn = true;
-function ensureAudio() {
-  if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    audioCtx = new AC();
-  }
-  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-}
-function playTone(freq, dur = 0.08, type = "sine", vol = 0.09, delay = 0) {
-  if (!soundOn) return;
-  try {
-    ensureAudio();
-    if (!audioCtx) return;
-    const t = audioCtx.currentTime + delay;
-    const osc = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, t);
-    g.gain.setValueAtTime(vol, t);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    osc.connect(g); g.connect(audioCtx.destination);
-    osc.start(t); osc.stop(t + dur + 0.02);
-  } catch (e) {}
-}
-const sfx = {
-  place: () => playTone(520, 0.07, "triangle", 0.09),
-  del:   () => playTone(220, 0.08, "sine", 0.08),
-  paint: () => playTone(660, 0.06, "sine", 0.07),
-  tick:  () => playTone(880, 0.03, "square", 0.03),
-  ok:    () => { playTone(523, 0.11, "triangle", 0.1, 0); playTone(659, 0.11, "triangle", 0.1, 0.09); playTone(784, 0.22, "triangle", 0.11, 0.18); },
-  err:   () => { playTone(240, 0.14, "sawtooth", 0.07, 0); playTone(185, 0.22, "sawtooth", 0.07, 0.11); },
-};
-
-/* =====================================================================
-   SIZDIRMAZ ORTOGRAFİK 3B KÜP MOTORU
-   Sağ-elli koordinat: x=0..4 (Sol->Sağ), y=0..4 (Alt->Üst), z=0..4 (Arka->Ön)
-   +X × +Y = +Z
-   ===================================================================== */
-const UNIT_VERTS = [
-  [0, 0, 0], // 0
-  [1, 0, 0], // 1
-  [1, 1, 0], // 2
-  [0, 1, 0], // 3
-  [0, 0, 1], // 4
-  [1, 0, 1], // 5
-  [1, 1, 1], // 6
-  [0, 1, 1], // 7
-];
-
-// Tüm yüzler dışarıdan bakıldığında CCW döngüsel sıradadır; bowtie imkânsızdır.
-const CUBE_FACES = [
-  { name: "front",  idx: [4, 5, 6, 7], n: [ 0,  0,  1], shade:  0.00 }, // +Z Ön
-  { name: "back",   idx: [1, 0, 3, 2], n: [ 0,  0, -1], shade: -0.26 }, // -Z Arka
-  { name: "right",  idx: [5, 1, 2, 6], n: [ 1,  0,  0], shade: -0.14 }, // +X Sağ
-  { name: "left",   idx: [0, 4, 7, 3], n: [-1,  0,  0], shade: -0.22 }, // -X Sol
-  { name: "top",    idx: [7, 6, 2, 3], n: [ 0,  1,  0], shade:  0.18 }, // +Y Üst
-  { name: "bottom", idx: [0, 1, 5, 4], n: [ 0, -1,  0], shade: -0.34 }, // -Y Alt
-];
-
-function dot3(a, b) { return a[0]*b[0] + a[1]*b[1] + a[2]*b[2]; }
-function cross3(a, b) {
-  return [
-    a[1]*b[2] - a[2]*b[1],
-    a[2]*b[0] - a[0]*b[2],
-    a[0]*b[1] - a[1]*b[0],
+  // ==============================
+  // VERİ & AÇINIM TANIMLARI
+  // ==============================
+  // Her açınım 6 adet (row, col) hücresinden oluşur.
+  // rootIndex = sabit kalan (Taban) yüzün indeksi.
+  const CUBE_NETS = [
+    { id: 'c1', name: '1-4-1 Klasik Haç', group: '1-4-1', desc: 'En bilinen ve simetrik haç açınımı.', coords: [[0,1],[1,0],[1,1],[1,2],[1,3],[2,1]], root: 2 },
+    { id: 'c2', name: '1-4-1 Tip 2', group: '1-4-1', desc: 'İki kapak da en sol kenarda.', coords: [[0,0],[1,0],[1,1],[1,2],[1,3],[2,0]], root: 2 },
+    { id: 'c3', name: '1-4-1 Tip 3', group: '1-4-1', desc: 'Kapaklar birer birim kaydırılmış.', coords: [[0,0],[1,0],[1,1],[1,2],[1,3],[2,1]], root: 2 },
+    { id: 'c4', name: '1-4-1 Tip 4', group: '1-4-1', desc: 'Kapaklar çapraz konumlanmış.', coords: [[0,0],[1,0],[1,1],[1,2],[1,3],[2,2]], root: 2 },
+    { id: 'c5', name: '1-4-1 Tip 5', group: '1-4-1', desc: 'Kapaklar en uzak iki uçta.', coords: [[0,0],[1,0],[1,1],[1,2],[1,3],[2,3]], root: 2 },
+    { id: 'c6', name: '1-4-1 Simetrik Z', group: '1-4-1', desc: 'Orta şeritte çapraz simetrik kapaklar.', coords: [[0,1],[1,0],[1,1],[1,2],[1,3],[2,2]], root: 2 },
+    { id: 'c7', name: '2-3-1 Tip A', group: '2-3-1', desc: 'Üstte 2, ortada 3, altta 1 yüz.', coords: [[0,0],[0,1],[1,1],[1,2],[1,3],[2,1]], root: 2 },
+    { id: 'c8', name: '2-3-1 Tip B', group: '2-3-1', desc: 'Orta-alt hizalı 2-3-1 açınımı.', coords: [[0,0],[0,1],[1,1],[1,2],[1,3],[2,2]], root: 2 },
+    { id: 'c9', name: '2-3-1 Tip C', group: '2-3-1', desc: 'Sağa kaydırılmış 2-3-1 açınımı.', coords: [[0,0],[0,1],[1,1],[1,2],[1,3],[2,3]], root: 2 },
+    { id: 'c10', name: '2-2-2 Merdiven', group: '2-2-2', desc: 'Basamak şeklinde 2-2-2 açınımı.', coords: [[0,0],[0,1],[1,1],[1,2],[2,2],[2,3]], root: 2 },
+    { id: 'c11', name: '3-3 İkili Sıra', group: '3-3', desc: 'İki satırda 3’er yüzlü açınım.', coords: [[0,0],[0,1],[0,2],[1,2],[1,3],[1,4]], root: 2 }
   ];
-}
-function sub3(a, b) { return [a[0]-b[0], a[1]-b[1], a[2]-b[2]]; }
-function len3(a) { return Math.hypot(a[0], a[1], a[2]); }
-function norm3(a) { const l = len3(a) || 1; return [a[0]/l, a[1]/l, a[2]/l]; }
 
-function shadeHex(hex, delta) {
-  const clean = hex.replace("#", "");
-  let r = parseInt(clean.slice(0,2), 16);
-  let g = parseInt(clean.slice(2,4), 16);
-  let b = parseInt(clean.slice(4,6), 16);
-  if (delta >= 0) {
-    r = Math.round(r + (255 - r) * delta);
-    g = Math.round(g + (255 - g) * delta);
-    b = Math.round(b + (255 - b) * delta);
-  } else {
-    const f = 1 + delta;
-    r = Math.round(r * f);
-    g = Math.round(g * f);
-    b = Math.round(b * f);
-  }
-  r = Math.max(0, Math.min(255, r));
-  g = Math.max(0, Math.min(255, g));
-  b = Math.max(0, Math.min(255, b));
-  return "#" + [r,g,b].map(v => v.toString(16).padStart(2, "0")).join("");
-}
-
-function getCameraBasis(yaw, pitch) {
-  const cp = Math.cos(pitch), sp = Math.sin(pitch);
-  const cy = Math.cos(yaw),   sy = Math.sin(yaw);
-  const camDir = norm3([cp * sy, sp, cp * cy]); // Merkezden kameraya birim vektör
-  const right  = norm3([cy, 0, -sy]);            // Ekran sağı (yaw=0 -> +X)
-  const up     = norm3(cross3(camDir, right));   // Ekran yukarısı (yaw=0,p=0 -> +Y; p=π/2 -> -Z)
-  return { camDir, right, up };
-}
-
-function projectPt(p, basis, center, cx, cy, scale) {
-  const rx = p[0] - center[0];
-  const ry = p[1] - center[1];
-  const rz = p[2] - center[2];
-  return [
-    cx + (rx*basis.right[0] + ry*basis.right[1] + rz*basis.right[2]) * scale,
-    cy - (rx*basis.up[0]    + ry*basis.up[1]    + rz*basis.up[2])    * scale,
+  // Kare ve Dikdörtgenler Prizması için 8 görsel olarak belirgin açınım
+  // root=2 olduğunda orta şeritteki yüz taban olarak başlar ve tüm prizma doğru katlanır.
+  const PRISM_NETS = [
+    { id: 'p1', name: 'Klasik Haç (1-4-1)', group: '1-4-1', desc: '4 yan yüz ortada, alt ve üst kapaklar karşılıklı.', coords: [[0,1],[1,0],[1,1],[1,2],[1,3],[2,1]], root: 2 },
+    { id: 'p2', name: 'Aynı Hizada Kapaklar', group: '1-4-1', desc: 'Alt ve üst kapaklar en soldaki yüze bağlı.', coords: [[0,0],[1,0],[1,1],[1,2],[1,3],[2,0]], root: 1 },
+    { id: 'p3', name: 'Kaydırılmış Kapak', group: '1-4-1', desc: 'Kapaklar farklı yan yüzlere yerleştirilmiş.', coords: [[0,0],[1,0],[1,1],[1,2],[1,3],[2,1]], root: 2 },
+    { id: 'p4', name: 'Z-Çapraz Açınım', group: '1-4-1', desc: 'Üst ve alt yüzler çapraz kaydırılmış.', coords: [[0,0],[1,0],[1,1],[1,2],[1,3],[2,2]], root: 2 },
+    { id: 'p5', name: 'Uçlara Açılan', group: '1-4-1', desc: 'Kapaklar zıt iki uç kenarda.', coords: [[0,0],[1,0],[1,1],[1,2],[1,3],[2,3]], root: 2 },
+    { id: 'p6', name: 'T-Tipi (2-3-1)', group: '2-3-1', desc: 'Üstte 2, ortada 3, altta 1 yüz dizilimi.', coords: [[0,0],[0,1],[1,1],[1,2],[1,3],[2,1]], root: 2 },
+    { id: 'p7', name: 'Merdiven (2-2-2)', group: '2-2-2', desc: 'Zikzak/merdiven şeklinde prizma açınımı.', coords: [[0,0],[0,1],[1,1],[1,2],[2,2],[2,3]], root: 2 },
+    { id: 'p8', name: 'İkili Sıra (3-3)', group: '3-3', desc: 'İki ayrı 3’lü gruptan oluşan özel açınım.', coords: [[0,0],[0,1],[0,2],[1,2],[1,3],[1,4]], root: 2 }
   ];
-}
 
-function pointInQuad(px, py, pts) {
-  // İşaretli çapraz çarpım (CW veya CCW tüm dışbükey dörtgenler için kesin sonuç)
-  let pos = 0, neg = 0;
-  for (let i = 0; i < 4; i++) {
-    const a = pts[i], b = pts[(i+1) & 3];
-    const cr = (b[0] - a[0]) * (py - a[1]) - (b[1] - a[1]) * (px - a[0]);
-    if (cr > 1e-6) pos++;
-    else if (cr < -1e-6) neg++;
-    if (pos > 0 && neg > 0) return false;
+  const FACE_COLORS = {
+    bottom: { hex: '#2563eb', light: '#dbeafe', border: '#1d4ed8', text: '#1e3a8a', label: 'Alt Taban' },
+    top:    { hex: '#3b82f6', light: '#dbeafe', border: '#1d4ed8', text: '#1e3a8a', label: 'Üst Taban' },
+    front:  { hex: '#059669', light: '#d1fae5', border: '#047857', text: '#064e3b', label: 'Ön Yüz' },
+    back:   { hex: '#10b981', light: '#d1fae5', border: '#047857', text: '#064e3b', label: 'Arka Yüz' },
+    left:   { hex: '#d97706', light: '#fef3c7', border: '#b45309', text: '#78350f', label: 'Sol Yüz' },
+    right:  { hex: '#f59e0b', light: '#fef3c7', border: '#b45309', text: '#78350f', label: 'Sağ Yüz' },
+    uniform:{ hex: '#4f46e5', light: '#e0e7ff', border: '#4338ca', text: '#312e81', label: 'Yüz' }
+  };
+
+  // Uygulama Durumu
+  const state = {
+    shape: 'rect_prism', // 'cube' | 'square_prism' | 'rect_prism'
+    w: 4, // Taban eni (a)
+    d: 3, // Taban derinliği (b)
+    h: 6, // Yükseklik (h)
+    unit: 'cm',
+    netId: 'p1',
+    foldPct: 35, // 0 = kapalı, 100 = tamamen açık
+    isAnimating: false,
+    animDir: 1, // 1 = açılıyor, -1 = kapanıyor
+    showLabels: true,
+    pairColors: true,
+    hideAnswer: false,
+    activeTab: 'studio',
+    quiz: {
+      shape: 'rect_prism',
+      w: 5, d: 3, h: 4,
+      answer: 94,
+      score: 0,
+      streak: 0
+    }
+  };
+
+  function getActiveNets() {
+    return state.shape === 'cube' ? CUBE_NETS : PRISM_NETS;
   }
-  return (pos > 0 || neg > 0);
-}
 
-/* =====================================================================
-   GÖRÜNÜM PROJEKSİYONU (5×5 matrisler) — MEB 7. Sınıf Standartları
-   ===================================================================== */
-function keyOf(x, y, z) { return `${x},${y},${z}`; }
-function parseKey(k) { return k.split(",").map(Number); }
-
-function isGroundedMap(cubeMap, maxY = GRID_H) {
-  for (const k of cubeMap.keys()) {
-    const [x, y, z] = parseKey(k);
-    if (y >= maxY) continue;
-    if (y > 0 && !cubeMap.has(keyOf(x, y - 1, z))) return false;
+  function getActiveNet() {
+    const list = getActiveNets();
+    return list.find(n => n.id === state.netId) || list[0];
   }
-  return true;
-}
 
-function getOrthoMatrix(cubeMap, view, maxY = GRID_H) {
-  // mat[r][c] = { filled: bool, color: string|null }
-  const mat = Array.from({ length: 5 }, () =>
-    Array.from({ length: 5 }, () => ({ filled: false, color: null }))
-  );
-  for (let r = 0; r < 5; r++) {
-    for (let c = 0; c < 5; c++) {
-      if (view === "front") {
-        const x = c, y = 4 - r;
-        if (y >= maxY) continue;
-        for (let z = 4; z >= 0; z--) {
-          const col = cubeMap.get(keyOf(x, y, z));
-          if (col) { mat[r][c] = { filled: true, color: col }; break; }
+  function getDims() {
+    if (state.shape === 'cube') return { w: state.w, d: state.w, h: state.w };
+    if (state.shape === 'square_prism') return { w: state.w, d: state.w, h: state.h };
+    return { w: state.w, d: state.d, h: state.h };
+  }
+
+  function axisLength(vec, dims) {
+    if (vec[0] !== 0) return dims.w;
+    if (vec[1] !== 0) return dims.h;
+    return dims.d;
+  }
+
+  function normalToFaceKey(norm) {
+    if (norm[1] === -1) return 'bottom';
+    if (norm[1] ===  1) return 'top';
+    if (norm[2] ===  1) return 'front';
+    if (norm[2] === -1) return 'back';
+    if (norm[0] === -1) return 'left';
+    return 'right';
+  }
+
+  function faceColorInfo(faceKey) {
+    if (state.shape === 'cube' && !state.pairColors) return FACE_COLORS.uniform;
+    if (!state.pairColors) return FACE_COLORS.uniform;
+    return FACE_COLORS[faceKey] || FACE_COLORS.uniform;
+  }
+
+  function neg(v) { return [-v[0], -v[1], -v[2]]; }
+
+  // Grid üzerinden BFS ağacı + 3D yönelim ve gerçek boyutlu 2D/3D koordinatları üret
+  function buildNetTree(netDef, dims) {
+    const coordMap = new Map();
+    netDef.coords.forEach(([r, c], idx) => coordMap.set(`${r},${c}`, idx));
+
+    const rootIdx = Math.min(netDef.root || 0, netDef.coords.length - 1);
+    const nodes = new Array(netDef.coords.length);
+    const visited = new Set([rootIdx]);
+    const queue = [rootIdx];
+
+    // Kök yüz: tabanda (XZ düzlemi), dış normali -Y (aşağıya)
+    // Yerel +X = sağ (+X dünya), Yerel +Z = aşağı/ön (+Z dünya), Normal (katlanmadan dışarı) = -Y
+    // Sağ el kuralı: (+X) x (+Z) = -Y
+    nodes[rootIdx] = {
+      idx: rootIdx,
+      r: netDef.coords[rootIdx][0],
+      c: netDef.coords[rootIdx][1],
+      parent: -1,
+      dirFromParent: null,
+      right: [1, 0, 0],
+      down:  [0, 0, 1],
+      norm:  [0, -1, 0],
+      fw: axisLength([1, 0, 0], dims),
+      fd: axisLength([0, 0, 1], dims),
+      children: [],
+      px: 0, py: 0 // 2D merkez koordinatı
+    };
+
+    const dirs = [
+      { dr: 0, dc: 1, name: 'right' },
+      { dr: 0, dc: -1, name: 'left' },
+      { dr: 1, dc: 0, name: 'down' },
+      { dr: -1, dc: 0, name: 'up' }
+    ];
+
+    while (queue.length > 0) {
+      const u = queue.shift();
+      const nu = nodes[u];
+      for (const dir of dirs) {
+        const nr = nu.r + dir.dr;
+        const nc = nu.c + dir.dc;
+        const key = `${nr},${nc}`;
+        if (!coordMap.has(key)) continue;
+        const v = coordMap.get(key);
+        if (visited.has(v)) continue;
+        visited.add(v);
+
+        // Yüzümüzü 90° içeri (+normalin tersi yöne) katladığımızda dış normalin nasıl değiştiği:
+        // nu'nun dış normali nu.norm. Komşuya doğru +90° yukarı katlama (kapanma):
+        // right kenarı: newRight = -norm, newDown = down, newNorm = right
+        // left  kenarı: newRight =  norm, newDown = down, newNorm = -right
+        // down  kenarı: newRight = right, newDown = -norm, newNorm = down
+        // up    kenarı: newRight = right, newDown =  norm, newNorm = -down
+        let right, down, norm;
+        if (dir.name === 'right') {
+          right = neg(nu.norm); down = nu.down; norm = nu.right;
+        } else if (dir.name === 'left') {
+          right = nu.norm; down = nu.down; norm = neg(nu.right);
+        } else if (dir.name === 'down') {
+          right = nu.right; down = neg(nu.norm); norm = nu.down;
+        } else {
+          right = nu.right; down = nu.norm; norm = neg(nu.down);
         }
-      } else if (view === "back") {
-        const x = 4 - c, y = 4 - r;
-        if (y >= maxY) continue;
-        for (let z = 0; z < 5; z++) {
-          const col = cubeMap.get(keyOf(x, y, z));
-          if (col) { mat[r][c] = { filled: true, color: col }; break; }
-        }
-      } else if (view === "right") {
-        const z = 4 - c, y = 4 - r; // Sağdan bakış: ön (z=4) solda, arka (z=0) sağda
-        if (y >= maxY) continue;
-        for (let x = 4; x >= 0; x--) {
-          const col = cubeMap.get(keyOf(x, y, z));
-          if (col) { mat[r][c] = { filled: true, color: col }; break; }
-        }
-      } else if (view === "left") {
-        const z = c, y = 4 - r; // Soldan bakış: arka (z=0) solda, ön (z=4) sağda
-        if (y >= maxY) continue;
-        for (let x = 0; x < 5; x++) {
-          const col = cubeMap.get(keyOf(x, y, z));
-          if (col) { mat[r][c] = { filled: true, color: col }; break; }
-        }
-      } else if (view === "top") {
-        const x = c, z = r; // Üstten bakış: arka (z=0) üstte, ön (z=4) altta
-        for (let y = Math.min(4, maxY - 1); y >= 0; y--) {
-          const col = cubeMap.get(keyOf(x, y, z));
-          if (col) { mat[r][c] = { filled: true, color: col }; break; }
-        }
+
+        const fw = axisLength(right, dims);
+        const fd = axisLength(down, dims);
+
+        let px = nu.px, py = nu.py;
+        if (dir.name === 'right') px += (nu.fw + fw) / 2;
+        if (dir.name === 'left')  px -= (nu.fw + fw) / 2;
+        if (dir.name === 'down')  py += (nu.fd + fd) / 2;
+        if (dir.name === 'up')    py -= (nu.fd + fd) / 2;
+
+        nodes[v] = {
+          idx: v,
+          r: nr,
+          c: nc,
+          parent: u,
+          dirFromParent: dir.name,
+          right, down, norm,
+          fw, fd,
+          children: [],
+          px, py
+        };
+        nu.children.push(v);
+        queue.push(v);
       }
     }
-  }
-  return mat;
-}
 
-function matricesEqual(matA, boolMatB) {
-  for (let r = 0; r < 5; r++) {
-    for (let c = 0; c < 5; c++) {
-      const a = typeof matA[r][c] === "object" ? matA[r][c].filled : !!matA[r][c];
-      const b = typeof boolMatB[r][c] === "object" ? boolMatB[r][c].filled : !!boolMatB[r][c];
-      if (a !== b) return false;
-    }
-  }
-  return true;
-}
-
-function countFilled(mat) {
-  let n = 0;
-  for (let r = 0; r < 5; r++)
-    for (let c = 0; c < 5; c++)
-      if (typeof mat[r][c] === "object" ? mat[r][c].filled : mat[r][c]) n++;
-  return n;
-}
-
-/* =====================================================================
-   ETKİLEŞİMLİ 3B SAHNE SINIFI (Tamamen İzole, Çift-Geçişli Sızdırmaz Çizim)
-   ===================================================================== */
-const CAM_PRESETS = {
-  iso:   { yaw: 0.68, pitch: 0.54 },
-  front: { yaw: 0,    pitch: 0 },
-  back:  { yaw: Math.PI, pitch: 0 },
-  right: { yaw: Math.PI / 2, pitch: 0 },
-  left:  { yaw: -Math.PI / 2, pitch: 0 },
-  top:   { yaw: 0,    pitch: Math.PI / 2 },
-};
-
-class VoxelStage {
-  constructor(canvas, opts = {}) {
-    this.canvas = canvas;
-    this.ctx = canvas.getContext("2d");
-    this.yaw = opts.yaw ?? CAM_PRESETS.iso.yaw;
-    this.pitch = opts.pitch ?? CAM_PRESETS.iso.pitch;
-    this.targetYaw = this.yaw;
-    this.targetPitch = this.pitch;
-    this.animating = false;
-    this.zoom = opts.zoom ?? 1.0;
-    this.sliceY = 5;
-    this.interactive = opts.interactive !== false;
-    this.editable = !!opts.editable;
-    this.cubes = new Map(); // "x,y,z" -> hex
-    this.highlightCube = null; // {pos:[x,y,z], mode:'target'|'ghost'}
-    this.hoverInfo = null;     // {type:'face'|'floor', ...}
-    this.hitFaces = [];
-    this.hitFloor = [];
-    this.onTapFace = opts.onTapFace || null;
-    this.onTapFloor = opts.onTapFloor || null;
-    this.getTool = opts.getTool || (() => "rot");
-    this.getColor = opts.getColor || (() => PALETTE[0]);
-    this.w = 300; this.h = 300;
-    this.rafId = null;
-
-    this.resizeObs = new ResizeObserver(() => this.resize());
-    this.resizeObs.observe(canvas);
-    this.bindPointer();
-    this.resize();
-  }
-
-  resize() {
-    const rect = this.canvas.getBoundingClientRect();
-    if (rect.width < 10 || rect.height < 10) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-    this.w = rect.width;
-    this.h = rect.height;
-    this.canvas.width = Math.round(this.w * dpr);
-    this.canvas.height = Math.round(this.h * dpr);
-    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    this.render();
-  }
-
-  setView(name) {
-    const p = CAM_PRESETS[name];
-    if (!p) return;
-    // En kısa açısal yol (yaw)
-    let dy = p.yaw - this.yaw;
-    while (dy > Math.PI) dy -= 2 * Math.PI;
-    while (dy < -Math.PI) dy += 2 * Math.PI;
-    this.targetYaw = this.yaw + dy;
-    this.targetPitch = p.pitch;
-    this.animating = true;
-    this.kickAnim();
-  }
-
-  setAnglesImmediate(yaw, pitch) {
-    this.yaw = yaw; this.pitch = pitch;
-    this.targetYaw = yaw; this.targetPitch = pitch;
-    this.animating = false;
-    this.render();
-  }
-
-  mulZoom(f) {
-    this.zoom = Math.max(0.6, Math.min(2.1, this.zoom * f));
-    this.render();
-  }
-
-  kickAnim() {
-    if (this.rafId) return;
-    const step = () => {
-      this.rafId = null;
-      if (this.animating) {
-        this.yaw += (this.targetYaw - this.yaw) * 0.22;
-        this.pitch += (this.targetPitch - this.pitch) * 0.22;
-        if (Math.abs(this.targetYaw - this.yaw) < 0.004 && Math.abs(this.targetPitch - this.pitch) < 0.004) {
-          this.yaw = this.targetYaw;
-          this.pitch = this.targetPitch;
-          this.animating = false;
-        }
-        this.render();
-        if (this.animating) this.rafId = requestAnimationFrame(step);
-      }
-    };
-    this.rafId = requestAnimationFrame(step);
-  }
-
-  bindPointer() {
-    if (!this.interactive) return;
-    let down = false, moved = false, startX = 0, startY = 0, lastX = 0, lastY = 0;
-
-    this.canvas.addEventListener("pointerdown", e => {
-      if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
-      down = true; moved = false;
-      startX = lastX = e.clientX;
-      startY = lastY = e.clientY;
-      this.animating = false;
-      try { this.canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    nodes.forEach(n => {
+      n.faceKey = normalToFaceKey(n.norm);
+      n.area = n.fw * n.fd;
     });
 
-    this.canvas.addEventListener("pointermove", e => {
-      const rect = this.canvas.getBoundingClientRect();
-      const mx = e.clientX - rect.left;
-      const my = e.clientY - rect.top;
+    return { nodes, rootIdx };
+  }
 
-      if (down) {
-        const dx = e.clientX - lastX;
-        const dy = e.clientY - lastY;
-        if (Math.hypot(e.clientX - startX, e.clientY - startY) > 7) moved = true;
-        if (moved) {
-          this.yaw -= dx * 0.011;
-          this.pitch = Math.max(0, Math.min(Math.PI / 2, this.pitch + dy * 0.011));
-          lastX = e.clientX; lastY = e.clientY;
-          this.hoverInfo = null;
-          this.render();
-          return;
-        }
-      }
-      if (this.editable && !down) {
-        const hit = this.hitTest(mx, my);
-        const prev = this.hoverInfo;
-        const same = (prev && hit && prev.type === hit.type && prev.key === hit.key && prev.faceIdx === hit.faceIdx) || (!prev && !hit);
-        if (!same) {
-          this.hoverInfo = hit;
-          this.render();
-        }
-      }
+  // ==============================
+  // THREE.JS 3D MOTORU
+  // ==============================
+  const container = document.getElementById('threeContainer');
+  let scene, camera, renderer, rootGroup, hingeEntries = [];
+  let camTheta = 0.72, camPhi = 1.02, camRadius = 15;
+  let isDragging = false, lastX = 0, lastY = 0;
+
+  function initThree() {
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 200);
+
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    container.insertBefore(renderer.domElement, container.firstChild);
+
+    // Işıklar
+    const hemi = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.95);
+    hemi.position.set(0, 20, 0);
+    scene.add(hemi);
+
+    const dir = new THREE.DirectionalLight(0xffffff, 0.65);
+    dir.position.set(12, 22, 14);
+    scene.add(dir);
+
+    const dir2 = new THREE.DirectionalLight(0xe0e7ff, 0.35);
+    dir2.position.set(-12, 10, -10);
+    scene.add(dir2);
+
+    // Zemin ızgarası
+    const grid = new THREE.GridHelper(36, 36, 0xc7d2fe, 0xe2e8f0);
+    grid.position.y = -0.02;
+    scene.add(grid);
+
+    rootGroup = new THREE.Group();
+    scene.add(rootGroup);
+
+    // Basit Dokunmatik + Fare Orbit Kontrolü
+    const dom = renderer.domElement;
+    dom.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      dom.setPointerCapture(e.pointerId);
     });
-
-    const endHandler = e => {
-      if (!down) return;
-      down = false;
-      if (!moved && this.editable) {
-        const rect = this.canvas.getBoundingClientRect();
-        const hit = this.hitTest(e.clientX - rect.left, e.clientY - rect.top);
-        if (hit) {
-          if (hit.type === "face" && this.onTapFace) this.onTapFace(hit);
-          else if (hit.type === "floor" && this.onTapFloor) this.onTapFloor(hit);
-        }
-      }
-    };
-    this.canvas.addEventListener("pointerup", endHandler);
-    this.canvas.addEventListener("pointercancel", () => { down = false; });
-    this.canvas.addEventListener("pointerleave", () => {
-      if (this.hoverInfo) { this.hoverInfo = null; this.render(); }
+    dom.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      camTheta -= dx * 0.009;
+      camPhi = Math.max(0.12, Math.min(Math.PI / 2 - 0.04, camPhi - dy * 0.009));
+      updateCamera();
     });
-
-    // Tekerlek yakınlaştırma
-    this.canvas.addEventListener("wheel", e => {
+    dom.addEventListener('pointerup', () => { isDragging = false; });
+    dom.addEventListener('pointercancel', () => { isDragging = false; });
+    dom.addEventListener('wheel', (e) => {
       e.preventDefault();
-      this.mulZoom(e.deltaY < 0 ? 1.1 : 0.91);
+      camRadius = Math.max(6, Math.min(42, camRadius + e.deltaY * 0.015));
+      updateCamera();
     }, { passive: false });
+
+    window.addEventListener('resize', handleResize);
+    updateCamera();
   }
 
-  hitTest(mx, my) {
-    // En öndeki (en son çizilen) küp yüzünden geriye doğru tara
-    for (let i = this.hitFaces.length - 1; i >= 0; i--) {
-      const f = this.hitFaces[i];
-      if (pointInQuad(mx, my, f.pts)) return f;
-    }
-    for (let i = this.hitFloor.length - 1; i >= 0; i--) {
-      const fl = this.hitFloor[i];
-      if (pointInQuad(mx, my, fl.pts)) return fl;
-    }
-    return null;
+  function handleResize() {
+    if (!container || !renderer) return;
+    const w = container.clientWidth || 400;
+    const h = container.clientHeight || 360;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
   }
 
-  drawPoly(pts, fill, bleedWidth, strokeColor, strokeWidth, dash = null) {
-    const ctx = this.ctx;
-    ctx.beginPath();
-    ctx.moveTo(pts[0][0], pts[0][1]);
-    ctx.lineTo(pts[1][0], pts[1][1]);
-    ctx.lineTo(pts[2][0], pts[2][1]);
-    ctx.lineTo(pts[3][0], pts[3][1]);
-    ctx.closePath();
-
-    ctx.lineJoin = "round";
-    ctx.lineCap = "round";
-
-    if (fill) {
-      ctx.fillStyle = fill;
-      ctx.fill();
-      if (bleedWidth > 0) {
-        // Alt-piksel boşluk sızdırmazlık katmanı
-        ctx.strokeStyle = fill;
-        ctx.lineWidth = bleedWidth;
-        ctx.stroke();
-      }
-    }
-    if (strokeColor && strokeWidth > 0) {
-      if (dash) ctx.setLineDash(dash);
-      ctx.strokeStyle = strokeColor;
-      ctx.lineWidth = strokeWidth;
-      ctx.stroke();
-      if (dash) ctx.setLineDash([]);
-    }
+  function updateCamera() {
+    const x = camRadius * Math.sin(camPhi) * Math.sin(camTheta);
+    const y = camRadius * Math.cos(camPhi);
+    const z = camRadius * Math.sin(camPhi) * Math.cos(camTheta);
+    camera.position.set(x, y, z);
+    camera.lookAt(0, state.foldPct < 50 ? getDims().h * 0.35 : 0.4, 0);
   }
 
-  drawCubeAt(x, y, z, hex, basis, center, cx, cy, scale, opts = {}) {
-    const ctx = this.ctx;
-    const isGhost = !!opts.ghost;
-    const isTarget = !!opts.target;
-    const pts3 = UNIT_VERTS.map(v => [x + v[0], y + v[1], z + v[2]]);
-    const proj = pts3.map(p => projectPt(p, basis, center, cx, cy, scale));
+  function makeFaceTexture(fw, fd, faceKey, colorInfo) {
+    const canvas = document.createElement('canvas');
+    const scale = 128;
+    const cw = Math.max(256, Math.round(fw * scale));
+    const ch = Math.max(256, Math.round(fd * scale));
+    canvas.width = Math.min(cw, 768);
+    canvas.height = Math.min(ch, 768);
+    const ctx = canvas.getContext('2d');
 
-    const prevAlpha = ctx.globalAlpha;
-    if (isGhost) ctx.globalAlpha = 0.56;
+    // Arka plan
+    ctx.fillStyle = colorInfo.hex;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    for (let fi = 0; fi < CUBE_FACES.length; fi++) {
-      const face = CUBE_FACES[fi];
-      // Sadece kameraya bakan yüzleri çiz — komşu gizleme YAPILMADIĞINDAN kenar/yüz asla açık kalamaz!
-      if (dot3(face.n, basis.camDir) <= 1e-6) continue;
-      const pts = face.idx.map(i => proj[i]);
-      const baseColor = isTarget ? "#ef4444" : (isGhost ? "#f59e0b" : hex);
-      const shaded = shadeHex(baseColor, face.shade);
-      const edgeCol = isGhost ? "#b45309" : (isTarget ? "#7f1d1d" : "#0f172a");
-      const edgeW = isTarget ? 2.4 : (isGhost ? 2.0 : 1.7);
-      const dash = isGhost ? [5, 4] : null;
+    // Hafif iç çerçeve
+    ctx.strokeStyle = 'rgba(255,255,255,0.38)';
+    ctx.lineWidth = Math.max(6, Math.min(canvas.width, canvas.height) * 0.035);
+    ctx.strokeRect(ctx.lineWidth / 2, ctx.lineWidth / 2, canvas.width - ctx.lineWidth, canvas.height - ctx.lineWidth);
 
-      this.drawPoly(pts, shaded, isGhost ? 0 : 1.6, edgeCol, edgeW, dash);
+    // Etiketler
+    if (state.showLabels) {
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const minSide = Math.min(canvas.width, canvas.height);
+      const titleSize = Math.max(20, Math.min(46, Math.round(minSide * 0.14)));
+      const areaSize = Math.max(22, Math.min(54, Math.round(minSide * 0.17)));
 
-      if (!isGhost && opts.collectHits) {
-        this.hitFaces.push({
-          type: "face", key: keyOf(x, y, z),
-          x, y, z, faceIdx: fi, n: face.n, pts
-        });
-      }
-      // Hover vurgusu
-      if (!isGhost && this.hoverInfo && this.hoverInfo.type === "face" &&
-          this.hoverInfo.x === x && this.hoverInfo.y === y && this.hoverInfo.z === z &&
-          this.hoverInfo.faceIdx === fi) {
-        const tool = this.getTool();
-        const ov = tool === "del" ? "rgba(239,68,68,0.38)" :
-                   tool === "paint" ? "rgba(255,255,255,0.35)" :
-                   tool === "add" ? "rgba(59,130,246,0.3)" : "rgba(250,204,21,0.18)";
-        this.drawPoly(pts, ov, 0, tool === "del" ? "#dc2626" : "#facc15", 2.8);
-      }
+      ctx.font = `700 ${titleSize}px Inter, system-ui, sans-serif`;
+      ctx.globalAlpha = 0.88;
+      ctx.fillText(state.shape === 'cube' ? 'Kare Yüz' : colorInfo.label, canvas.width / 2, canvas.height / 2 - areaSize * 0.85);
+
+      ctx.globalAlpha = 1;
+      ctx.font = `800 ${areaSize}px Inter, system-ui, sans-serif`;
+      ctx.fillText(`${fw} × ${fd} = ${fw * fd} ${state.unit}²`, canvas.width / 2, canvas.height / 2 + areaSize * 0.25);
+
+      // Kenar ölçüleri
+      const edgeSize = Math.max(16, Math.min(34, Math.round(minSide * 0.105)));
+      ctx.font = `700 ${edgeSize}px Inter, system-ui, sans-serif`;
+      ctx.globalAlpha = 0.9;
+      ctx.fillText(`${fw} ${state.unit}`, canvas.width / 2, Math.max(edgeSize * 1.1, canvas.height * 0.1));
+      ctx.fillText(`${fw} ${state.unit}`, canvas.width / 2, Math.min(canvas.height - edgeSize * 1.1, canvas.height * 0.9));
+
+      ctx.save();
+      ctx.translate(Math.max(edgeSize * 1.1, canvas.width * 0.09), canvas.height / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText(`${fd} ${state.unit}`, 0, 0);
+      ctx.restore();
     }
-    ctx.globalAlpha = prevAlpha;
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.anisotropy = 4;
+    return tex;
   }
 
-  render() {
-    const ctx = this.ctx;
-    if (this.w < 10 || this.h < 10) return;
-    ctx.clearRect(0, 0, this.w, this.h);
-
-    const basis = getCameraBasis(this.yaw, this.pitch);
-    const center = [GRID_N / 2, 1.9, GRID_N / 2];
-    const minDim = Math.min(this.w, this.h);
-    const scale = (minDim / 7.8) * this.zoom;
-    const cx = this.w / 2;
-    const cy = this.h / 2 + minDim * 0.03;
-
-    this.hitFaces = [];
-    this.hitFloor = [];
-
-    // 1. Zemin Plakası (Altlık kalınlığı + 5×5 kareli taban)
-    const thick = 0.24;
-    const slabTop = [[0,0,0],[GRID_N,0,0],[GRID_N,0,GRID_N],[0,0,GRID_N]];
-    const slabSides = [
-      { idx: [[0,0,GRID_N],[GRID_N,0,GRID_N],[GRID_N,-thick,GRID_N],[0,-thick,GRID_N]], n:[0,0,1], c:"#cbd5e1" },
-      { idx: [[GRID_N,0,0],[0,0,0],[0,-thick,0],[GRID_N,-thick,0]], n:[0,0,-1], c:"#94a3b8" },
-      { idx: [[GRID_N,0,GRID_N],[GRID_N,0,0],[GRID_N,-thick,0],[GRID_N,-thick,GRID_N]], n:[1,0,0], c:"#b2becd" },
-      { idx: [[0,0,0],[0,0,GRID_N],[0,-thick,GRID_N],[0,-thick,0]], n:[-1,0,0], c:"#a3b1c2" },
-    ];
-    for (const s of slabSides) {
-      if (dot3(s.n, basis.camDir) > 1e-6) {
-        const sp = s.idx.map(p => projectPt(p, basis, center, cx, cy, scale));
-        this.drawPoly(sp, s.c, 0.8, "#64748b", 1.2);
-      }
-    }
-
-    // Üst zemin yüzü sadece yukarıdan veya yatay bakarken
-    if (basis.camDir[1] >= -1e-6) {
-      const pTop = slabTop.map(p => projectPt(p, basis, center, cx, cy, scale));
-      this.drawPoly(pTop, "#e2e8f0", 0.5, "#475569", 1.6);
-
-      if (basis.camDir[1] > 0.04) {
-        for (let x = 0; x < GRID_N; x++) {
-          for (let z = 0; z < GRID_N; z++) {
-            const tilePts = [
-              projectPt([x, 0, z], basis, center, cx, cy, scale),
-              projectPt([x+1, 0, z], basis, center, cx, cy, scale),
-              projectPt([x+1, 0, z+1], basis, center, cx, cy, scale),
-              projectPt([x, 0, z+1], basis, center, cx, cy, scale),
-            ];
-            const isAlt = (x + z) % 2 === 0;
-            const hovered = this.hoverInfo && this.hoverInfo.type === "floor" &&
-                            this.hoverInfo.x === x && this.hoverInfo.z === z &&
-                            this.getTool() === "add";
-            const fill = hovered ? "#bfdbfe" : (isAlt ? "#f8fafc" : "#eef2f6");
-            this.drawPoly(tilePts, fill, 0.5, hovered ? "#2563eb" : "#cbd5e1", hovered ? 2.0 : 0.9);
-            this.hitFloor.push({ type: "floor", key: keyOf(x, 0, z), x, z, pts: tilePts });
-          }
+  function rebuild3D() {
+    while (rootGroup.children.length > 0) {
+      const child = rootGroup.children[0];
+      child.traverse(obj => {
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) {
+          if (Array.isArray(obj.material)) obj.material.forEach(m => { if (m.map) m.map.dispose(); m.dispose(); });
+          else { if (obj.material.map) obj.material.map.dispose(); obj.material.dispose(); }
         }
-      }
-    }
-
-    // 2. Küpleri kesin 3-eksenli arka->ön voksel sırasında çiz (ORTAK GRAFİK TEOREMİ: 0 sıralama hatası!)
-    const xStart = basis.camDir[0] >= 0 ? 0 : GRID_N - 1;
-    const xEnd   = basis.camDir[0] >= 0 ? GRID_N : -1;
-    const xStep  = basis.camDir[0] >= 0 ? 1 : -1;
-
-    const yStart = basis.camDir[1] >= 0 ? 0 : GRID_H - 1;
-    const yEnd   = basis.camDir[1] >= 0 ? GRID_H : -1;
-    const yStep  = basis.camDir[1] >= 0 ? 1 : -1;
-
-    const zStart = basis.camDir[2] >= 0 ? 0 : GRID_N - 1;
-    const zEnd   = basis.camDir[2] >= 0 ? GRID_N : -1;
-    const zStep  = basis.camDir[2] >= 0 ? 1 : -1;
-
-    const hi = this.highlightCube;
-    const hiKey = hi ? keyOf(hi.pos[0], hi.pos[1], hi.pos[2]) : null;
-
-    // Hover "Ekle" önizleme küpü (hayalet)
-    let ghostAddKey = null;
-    if (this.editable && this.getTool() === "add" && this.hoverInfo) {
-      let gx, gy, gz;
-      if (this.hoverInfo.type === "face") {
-        gx = this.hoverInfo.x + this.hoverInfo.n[0];
-        gy = this.hoverInfo.y + this.hoverInfo.n[1];
-        gz = this.hoverInfo.z + this.hoverInfo.n[2];
-      } else {
-        gx = this.hoverInfo.x; gy = 0; gz = this.hoverInfo.z;
-      }
-      if (gx >= 0 && gx < GRID_N && gy >= 0 && gy < this.sliceY && gz >= 0 && gz < GRID_N && !this.cubes.has(keyOf(gx, gy, gz))) {
-        ghostAddKey = keyOf(gx, gy, gz);
-      }
-    }
-
-    for (let y = yStart; y !== yEnd; y += yStep) {
-      if (y >= this.sliceY) continue;
-      for (let x = xStart; x !== xEnd; x += xStep) {
-        for (let z = zStart; z !== zEnd; z += zStep) {
-          const k = keyOf(x, y, z);
-          if (this.cubes.has(k)) {
-            this.drawCubeAt(x, y, z, this.cubes.get(k), basis, center, cx, cy, scale, {
-              collectHits: true,
-              target: hi && hi.mode === "target" && k === hiKey,
-            });
-          } else if (hi && hi.mode === "ghost" && k === hiKey) {
-            this.drawCubeAt(x, y, z, "#f59e0b", basis, center, cx, cy, scale, { ghost: true });
-          } else if (ghostAddKey && k === ghostAddKey) {
-            this.drawCubeAt(x, y, z, this.getColor(), basis, center, cx, cy, scale, { ghost: true });
-          }
-        }
-      }
-    }
-
-    // 3. Yön Etiketleri (ÖN / ARKA / SAĞ / SOL)
-    const dirLabels = [
-      { pos: [GRID_N/2, 0.02, GRID_N + 0.55], text: "ÖN",   col: "#1d4ed8", bg: "#dbeafe" },
-      { pos: [GRID_N/2, 0.02, -0.55],         text: "ARKA", col: "#475569", bg: "#f1f5f9" },
-      { pos: [GRID_N + 0.62, 0.02, GRID_N/2], text: "SAĞ",  col: "#b45309", bg: "#fef3c7" },
-      { pos: [-0.62, 0.02, GRID_N/2],         text: "SOL",  col: "#7c3aed", bg: "#ede9fe" },
-    ];
-    ctx.font = "800 11px system-ui, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    for (const lb of dirLabels) {
-      const [sx, sy] = projectPt(lb.pos, basis, center, cx, cy, scale);
-      const tw = ctx.measureText(lb.text).width + 12;
-      ctx.fillStyle = lb.bg;
-      ctx.strokeStyle = lb.col;
-      ctx.lineWidth = 1.4;
-      roundRect(ctx, sx - tw/2, sy - 10, tw, 20, 6);
-      ctx.fill(); ctx.stroke();
-      ctx.fillStyle = lb.col;
-      ctx.fillText(lb.text, sx, sy + 0.5);
-    }
-  }
-}
-
-function roundRect(ctx, x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
-}
-
-/* =====================================================================
-   YARDIMCI: Küp Listesinden Renkli Map Üret
-   ===================================================================== */
-function cubesArrayToMap(arr, layerColorMode = true) {
-  const m = new Map();
-  for (const item of arr) {
-    const [x, y, z] = item;
-    const col = item[3] || (layerColorMode ? PALETTE[y % PALETTE.length] : PALETTE[0]);
-    m.set(keyOf(x, y, z), col);
-  }
-  return m;
-}
-function mapToArray(m) {
-  const arr = [];
-  for (const [k, c] of m.entries()) {
-    const [x, y, z] = parseKey(k);
-    arr.push([x, y, z, c]);
-  }
-  return arr;
-}
-function generateRandomStructure(minC = 6, maxC = 13) {
-  const target = minC + Math.floor(Math.random() * (maxC - minC + 1));
-  const m = new Map();
-  const baseCols = [];
-  // Önce ortadaki 3×3 veya 4×4 alanda destekli taban oluştur
-  const startX = 1 + Math.floor(Math.random() * 2);
-  const startZ = 1 + Math.floor(Math.random() * 2);
-  m.set(keyOf(startX, 0, startZ), PALETTE[0]);
-  baseCols.push([startX, startZ]);
-  let guard = 0;
-  while (m.size < target && guard++ < 400) {
-    if (Math.random() < 0.55) {
-      // Tabana komşu yeni sütun ekle
-      const pick = baseCols[Math.floor(Math.random() * baseCols.length)];
-      const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
-      const d = dirs[Math.floor(Math.random() * dirs.length)];
-      const nx = pick[0] + d[0], nz = pick[1] + d[1];
-      if (nx >= 0 && nx < 5 && nz >= 0 && nz < 5 && !m.has(keyOf(nx, 0, nz))) {
-        m.set(keyOf(nx, 0, nz), PALETTE[0]);
-        baseCols.push([nx, nz]);
-      }
-    } else {
-      // Mevcut bir sütunu 1 küp yükselt (destekli!)
-      const pick = baseCols[Math.floor(Math.random() * baseCols.length)];
-      for (let y = 1; y < 4; y++) {
-        const k = keyOf(pick[0], y, pick[1]);
-        if (!m.has(k)) {
-          m.set(k, PALETTE[y % PALETTE.length]);
-          break;
-        }
-      }
-    }
-  }
-  return m;
-}
-
-/* =====================================================================
-   2B ORTOGRAFİK IZGARA DOM OLUŞTURUCU
-   ===================================================================== */
-function buildOrthoGridEl(mat, colored = true) {
-  const el = document.createElement("div");
-  el.className = "ortho-5x5";
-  for (let r = 0; r < 5; r++) {
-    for (let c = 0; c < 5; c++) {
-      const cell = document.createElement("div");
-      const val = mat[r][c];
-      const filled = typeof val === "object" ? val.filled : !!val;
-      const color = typeof val === "object" ? val.color : null;
-      cell.className = "ortho-cell" + (filled ? (colored && color ? " filled" : " sil") : "");
-      if (filled && colored && color) cell.style.background = color;
-      el.appendChild(cell);
-    }
-  }
-  return el;
-}
-
-/* =====================================================================
-   OTOMATİK DOĞRULAMA TESTİ (7/7 — Başlangıçta Çalışır)
-   ===================================================================== */
-function runSelfTest() {
-  const results = [];
-
-  // 1. 6 Yüz dış normal & CCW döngüsel doğrulama
-  let normOk = true, normDetail = "";
-  for (const f of CUBE_FACES) {
-    const a = UNIT_VERTS[f.idx[0]], b = UNIT_VERTS[f.idx[1]], c = UNIT_VERTS[f.idx[2]], d = UNIT_VERTS[f.idx[3]];
-    const n1 = cross3(sub3(b, a), sub3(d, a));
-    const nl = len3(n1);
-    const nn = [n1[0]/nl, n1[1]/nl, n1[2]/nl];
-    const match = Math.abs(nn[0]-f.n[0]) < 1e-6 && Math.abs(nn[1]-f.n[1]) < 1e-6 && Math.abs(nn[2]-f.n[2]) < 1e-6;
-    const area2 = Math.abs(len3(cross3(sub3(b,a), sub3(c,a))) + len3(cross3(sub3(c,a), sub3(d,a)))) / 2;
-    if (!match || Math.abs(area2 - 1.0) > 1e-6) {
-      normOk = false; normDetail = `${f.name} hatalı`; break;
-    }
-  }
-  results.push({ name: "1. Küp 6 Yüz Normal & CCW Döngü", pass: normOk, detail: normOk ? "6/6 yüz dış normal ve alan = 1.00 kesin" : normDetail });
-
-  // 2. Kamera Orthonormalliği (8 açı)
-  const testAngles = Object.values(CAM_PRESETS).concat([{yaw:-0.7,pitch:0.4},{yaw:2.2,pitch:0.8}]);
-  let camOk = true;
-  for (const a of testAngles) {
-    const bs = getCameraBasis(a.yaw, a.pitch);
-    const d1 = Math.abs(dot3(bs.right, bs.up));
-    const d2 = Math.abs(dot3(bs.right, bs.camDir));
-    const d3 = Math.abs(dot3(bs.up, bs.camDir));
-    const lOk = Math.abs(len3(bs.right)-1)<1e-6 && Math.abs(len3(bs.up)-1)<1e-6 && Math.abs(len3(bs.camDir)-1)<1e-6;
-    if (d1 > 1e-6 || d2 > 1e-6 || d3 > 1e-6 || !lOk) camOk = false;
-  }
-  results.push({ name: "2. Kamera Taban Vektörleri Ortogonalitesi", pass: camOk, detail: camOk ? "8/8 kamera açısı dik ve birim boyda" : "Ortogonalite sapması" });
-
-  // 3. 3-Eksenli Voksel Gezinme Tamlığı
-  const bsTest = getCameraBasis(0.68, 0.54);
-  const seen = new Set();
-  const xs = bsTest.camDir[0] >= 0 ? [0,5,1] : [4,-1,-1];
-  const ys = bsTest.camDir[1] >= 0 ? [0,5,1] : [4,-1,-1];
-  const zs = bsTest.camDir[2] >= 0 ? [0,5,1] : [4,-1,-1];
-  for (let y=ys[0]; y!==ys[1]; y+=ys[2])
-    for (let x=xs[0]; x!==xs[1]; x+=xs[2])
-      for (let z=zs[0]; z!==zs[1]; z+=zs[2])
-        seen.add(keyOf(x,y,z));
-  const travOk = seen.size === 125;
-  results.push({ name: "3. Arka→Ön Sıralama (Painter) Tamlığı", pass: travOk, detail: `${seen.size}/125 voksel hücresi tekil ziyaret edildi` });
-
-  // 4. Sağ↔Sol ve Ön↔Arka Yatay Ayna Simetrisi
-  const sampleMap = cubesArrayToMap(APP_DATA.presets["L-Blok"]);
-  const mF = getOrthoMatrix(sampleMap, "front");
-  const mB = getOrthoMatrix(sampleMap, "back");
-  const mR = getOrthoMatrix(sampleMap, "right");
-  const mL = getOrthoMatrix(sampleMap, "left");
-  let mirOk = true;
-  for (let r = 0; r < 5; r++) {
-    for (let c = 0; c < 5; c++) {
-      if (mF[r][c].filled !== mB[r][4-c].filled) mirOk = false;
-      if (mR[r][c].filled !== mL[r][4-c].filled) mirOk = false;
-    }
-  }
-  results.push({ name: "4. Yatay Ayna Simetrisi (Ön↔Arka, Sağ↔Sol)", pass: mirOk, detail: mirOk ? "Tüm 25 hücre birebir ayna simetrik" : "Ayna uyumsuzluğu" });
-
-  // 5. Offscreen Piksel Sızdırmazlık Testi (Tüm 5 görünür yüz merkezi opak mı?)
-  const off = document.createElement("canvas");
-  off.width = 240; off.height = 240;
-  const octx = off.getContext("2d");
-  const anglesCheck = [
-    { yaw: 0.68, pitch: 0.54, faces: ["top", "front", "right"] },
-    { yaw: -0.68, pitch: 0.54, faces: ["left"] },
-    { yaw: Math.PI - 0.68, pitch: 0.54, faces: ["back"] },
-  ];
-  let pixOk = true, checkedFaces = 0;
-  for (const ac of anglesCheck) {
-    octx.clearRect(0, 0, 240, 240);
-    const basis = getCameraBasis(ac.yaw, ac.pitch);
-    const center = [2.5, 2.5, 2.5];
-    const scale = 34;
-    const pts3 = UNIT_VERTS.map(v => [2 + v[0], 2 + v[1], 2 + v[2]]);
-    const proj = pts3.map(p => projectPt(p, basis, center, 120, 120, scale));
-    for (const face of CUBE_FACES) {
-      if (dot3(face.n, basis.camDir) <= 1e-6) continue;
-      const pts = face.idx.map(i => proj[i]);
-      const col = shadeHex("#3b82f6", face.shade);
-      octx.beginPath();
-      octx.moveTo(pts[0][0], pts[0][1]);
-      for (let i=1;i<4;i++) octx.lineTo(pts[i][0], pts[i][1]);
-      octx.closePath();
-      octx.fillStyle = col; octx.fill();
-      octx.strokeStyle = col; octx.lineWidth = 1.6; octx.stroke();
-      octx.strokeStyle = "#0f172a"; octx.lineWidth = 1.7; octx.stroke();
-    }
-    for (const fname of ac.faces) {
-      const f = CUBE_FACES.find(x => x.name === fname);
-      const mid = f.idx.reduce((acc, i) => [acc[0]+proj[i][0]/4, acc[1]+proj[i][1]/4], [0,0]);
-      const px = octx.getImageData(Math.round(mid[0]), Math.round(mid[1]), 1, 1).data;
-      checkedFaces++;
-      if (px[3] !== 255) { pixOk = false; }
-    }
-  }
-  results.push({ name: "5. Opak Yüz & Piksel Sızdırmazlık Testi", pass: pixOk, detail: pixOk ? `${checkedFaces}/5 dış yüz merkezi tamamen opak (α=255)` : "Şeffaf piksel bulundu!" });
-
-  // 6. Mod 3 Görev Veri Bütünlüğü (En Az / En Çok + Destekli)
-  let m3Ok = true;
-  for (const ms of APP_DATA.missions) {
-    const gMin = cubesArrayToMap(ms.minCubes);
-    const gMax = cubesArrayToMap(ms.maxCubes);
-    if (gMin.size !== ms.minCount || gMax.size !== ms.maxCount) m3Ok = false;
-    if (!isGroundedMap(gMin) || !isGroundedMap(gMax)) m3Ok = false;
-    for (const gm of [gMin, gMax]) {
-      if (!matricesEqual(getOrthoMatrix(gm, "front"), ms.front)) m3Ok = false;
-      if (!matricesEqual(getOrthoMatrix(gm, "right"), ms.right)) m3Ok = false;
-      if (!matricesEqual(getOrthoMatrix(gm, "top"), ms.top)) m3Ok = false;
-    }
-  }
-  results.push({ name: "6. Yapı Kur Görevleri (En Az/Çok & Destek)", pass: m3Ok, detail: m3Ok ? `${APP_DATA.missions.length}/${APP_DATA.missions.length} görev matematiksel olarak doğrulandı` : "Görev uyuşmazlığı!" });
-
-  // 7. JSON Soru Bankası Doğrulama
-  const qOk = APP_DATA.quiz.length === 12 && APP_DATA.quiz.every(q => q.options.length === 4 && q.answer >= 0 && q.answer < 4);
-  results.push({ name: "7. Yarışma Soru Bankası Bütünlüğü", pass: qOk, detail: `${APP_DATA.quiz.length} soru, 4'er seçenek ve kanıt yapısı hazır` });
-
-  return results;
-}
-
-/* =====================================================================
-   UYGULAMA DURUMU
-   ===================================================================== */
-const state = {
-  mode: "lab",
-  scores: { a: 0, b: 0 },
-  turn: "a",
-  // Mode 1
-  labTool: "add",
-  labColor: PALETTE[0],
-  labUndo: [],
-  labRedo: [],
-  colorViews: true,
-  mirrorMode: null, // null | 'rl' | 'fb'
-  // Mode 2
-  drawIdx: 0,
-  drawGrid: Array.from({ length: 5 }, () => Array(5).fill(false)),
-  drawCustomTask: null,
-  drawChecked: false,
-  // Mode 3
-  buildIdx: 0,
-  buildTool: "add",
-  buildColor: PALETTE[0],
-  buildUndo: [],
-  buildDone: new Set(),
-  buildRangeRevealed: false,
-  // Mode 4
-  quizIdx: 0,
-  quizAnswers: {},
-  timerSec: 60,
-  timerLeft: 60,
-  timerRunning: false,
-  timerHandle: null,
-};
-
-let labStage, drawStage, buildStage, quizStage, proofStage;
-
-/* =====================================================================
-   YARDIMCI: SKOR & SES & TAM EKRAN
-   ===================================================================== */
-function updateScoresUI() {
-  document.getElementById("scoreA").textContent = state.scores.a;
-  document.getElementById("scoreB").textContent = state.scores.b;
-  document.getElementById("teamAPill").classList.toggle("active-turn", state.turn === "a");
-  document.getElementById("teamBPill").classList.toggle("active-turn", state.turn === "b");
-  document.getElementById("btnTurnSwitch").textContent = `Sıra: ${state.turn.toUpperCase()} Takımı`;
-}
-function addScore(team, delta) {
-  state.scores[team] = Math.max(0, state.scores[team] + delta);
-  updateScoresUI();
-  if (delta > 0) sfx.ok(); else sfx.del();
-}
-
-/* =====================================================================
-   MOD 1: BLOK LAB
-   ===================================================================== */
-function pushLabUndo() {
-  state.labUndo.push(mapToArray(labStage.cubes));
-  if (state.labUndo.length > 40) state.labUndo.shift();
-  state.labRedo = [];
-}
-
-function refreshLabUI() {
-  const count = labStage.cubes.size;
-  const visible = [...labStage.cubes.keys()].filter(k => parseKey(k)[1] < labStage.sliceY).length;
-  document.getElementById("labCubeCount").textContent =
-    labStage.sliceY < 5 ? `🧱 ${visible} / ${count} Küp` : `🧱 ${count} Küp`;
-
-  const grounded = isGroundedMap(labStage.cubes);
-  const sb = document.getElementById("labSupportBadge");
-  sb.textContent = grounded ? "✓ Tabandan Destekli" : "⚠ Uçan Küp Var";
-  sb.className = "hud-pill " + (grounded ? "ok" : "warn");
-
-  const sw = document.getElementById("labSliceWarn");
-  sw.style.display = labStage.sliceY < 5 ? "inline-flex" : "none";
-  sw.textContent = `🔪 Kesit: 1–${labStage.sliceY}. Katman`;
-
-  document.getElementById("labUndo").disabled = state.labUndo.length === 0;
-  document.getElementById("labRedo").disabled = state.labRedo.length === 0;
-  document.getElementById("labCanvas").classList.toggle("tool-edit", state.labTool !== "rot");
-
-  // Canlı 2B Görünümler
-  const views = [
-    { id: "front", label: "Önden" },
-    { id: "top",   label: "Üstten" },
-    { id: "right", label: "Sağdan" },
-    { id: "left",  label: "Soldan" },
-    { id: "back",  label: "Arkadan" },
-  ];
-  const gridEl = document.getElementById("liveViewsGrid");
-  gridEl.innerHTML = "";
-  const mats = {};
-  for (const v of views) {
-    const m = getOrthoMatrix(labStage.cubes, v.id, labStage.sliceY);
-    mats[v.id] = m;
-    const box = document.createElement("div");
-    const isMirrorHi = (state.mirrorMode === "rl" && (v.id === "right" || v.id === "left")) ||
-                       (state.mirrorMode === "fb" && (v.id === "front" || v.id === "back"));
-    box.className = "view-box" + (isMirrorHi ? " mirror-hi" : "");
-    box.innerHTML = `<div class="view-box-title"><span>${v.label}</span><span class="cnt">${countFilled(m)}</span></div>`;
-    box.appendChild(buildOrthoGridEl(m, state.colorViews));
-    box.addEventListener("click", () => { labStage.setView(v.id); sfx.paint(); });
-    gridEl.appendChild(box);
-  }
-
-  // Ayna kutusu
-  const mb = document.getElementById("mirrorBox");
-  if (state.mirrorMode) {
-    mb.style.display = "block";
-    const [a, b, aName, bName] = state.mirrorMode === "rl"
-      ? ["right", "left", "Sağdan", "Soldan"]
-      : ["front", "back", "Önden", "Arkadan"];
-    const same = matricesEqual(mats[a], mats[b]);
-    mb.innerHTML = `<div>🪞 <strong>${aName} ↔ ${bName}</strong> yatay aynadır! ${same ? "(Bu yapıda ikisi simetriktir)" : "(Soldaki şeklin yatay aynası sağdakine eşit!)"}</div>`;
-    const pair = document.createElement("div");
-    pair.className = "mirror-pair";
-    const leftW = buildOrthoGridEl(mats[a], state.colorViews);
-    leftW.classList.add("flipped-h");
-    const rightW = buildOrthoGridEl(mats[b], state.colorViews);
-    const eqSpan = document.createElement("div");
-    eqSpan.style.cssText = "font-size:18px;font-weight:900;text-align:center;";
-    eqSpan.textContent = "≡";
-    pair.appendChild(leftW); pair.appendChild(eqSpan); pair.appendChild(rightW);
-    mb.appendChild(pair);
-  } else {
-    mb.style.display = "none";
-  }
-
-  labStage.render();
-}
-
-function initLab() {
-  // Swatches
-  const swEl = document.getElementById("labSwatches");
-  PALETTE.forEach((col, i) => {
-    const b = document.createElement("button");
-    b.className = "swatch" + (i === 0 ? " active" : "");
-    b.style.background = col;
-    b.title = col;
-    b.addEventListener("click", () => {
-      state.labColor = col;
-      swEl.querySelectorAll(".swatch").forEach(x => x.classList.remove("active"));
-      b.classList.add("active");
-      sfx.paint();
-    });
-    swEl.appendChild(b);
-  });
-
-  // Preset Buttons
-  const preEl = document.getElementById("presetButtons");
-  Object.keys(APP_DATA.presets).forEach(name => {
-    const b = document.createElement("button");
-    b.className = "btn sm";
-    b.textContent = name;
-    b.addEventListener("click", () => {
-      pushLabUndo();
-      labStage.cubes = cubesArrayToMap(APP_DATA.presets[name], true);
-      labStage.sliceY = 5;
-      document.getElementById("sliceSlider").value = "5";
-      document.getElementById("sliceLabel").textContent = "1–5 (Tümü)";
-      sfx.place();
-      refreshLabUI();
-    });
-    preEl.appendChild(b);
-  });
-
-  // Tools
-  document.querySelectorAll("#labTools button").forEach(b => {
-    b.addEventListener("click", () => {
-      state.labTool = b.dataset.tool;
-      document.querySelectorAll("#labTools button").forEach(x => x.classList.toggle("active", x === b));
-      document.getElementById("labCanvas").classList.toggle("tool-edit", state.labTool !== "rot");
-      sfx.paint();
-    });
-  });
-
-  // Undo / Redo / Clear / Random
-  document.getElementById("labUndo").addEventListener("click", () => {
-    if (!state.labUndo.length) return;
-    state.labRedo.push(mapToArray(labStage.cubes));
-    labStage.cubes = cubesArrayToMap(state.labUndo.pop(), false);
-    sfx.del(); refreshLabUI();
-  });
-  document.getElementById("labRedo").addEventListener("click", () => {
-    if (!state.labRedo.length) return;
-    state.labUndo.push(mapToArray(labStage.cubes));
-    labStage.cubes = cubesArrayToMap(state.labRedo.pop(), false);
-    sfx.place(); refreshLabUI();
-  });
-  document.getElementById("labClear").addEventListener("click", () => {
-    if (labStage.cubes.size === 0) return;
-    pushLabUndo();
-    labStage.cubes.clear();
-    sfx.del(); refreshLabUI();
-  });
-  document.getElementById("labRandom").addEventListener("click", () => {
-    pushLabUndo();
-    labStage.cubes = generateRandomStructure(6, 13);
-    sfx.place(); refreshLabUI();
-  });
-
-  // Slice slider
-  document.getElementById("sliceSlider").addEventListener("input", e => {
-    const v = Number(e.target.value);
-    labStage.sliceY = v;
-    document.getElementById("sliceLabel").textContent = v === 5 ? "1–5 (Tümü)" : `1–${v}. Katman`;
-    refreshLabUI();
-  });
-
-  // Color / Silhouette toggle
-  document.getElementById("btnToggleColorView").addEventListener("click", e => {
-    state.colorViews = !state.colorViews;
-    e.target.textContent = state.colorViews ? "Renkli" : "Siluet";
-    refreshLabUI();
-  });
-
-  // Mirror buttons
-  document.getElementById("btnMirrorRL").addEventListener("click", () => {
-    state.mirrorMode = state.mirrorMode === "rl" ? null : "rl";
-    document.getElementById("btnMirrorRL").classList.toggle("active", state.mirrorMode === "rl");
-    document.getElementById("btnMirrorFB").classList.remove("active");
-    refreshLabUI();
-  });
-  document.getElementById("btnMirrorFB").addEventListener("click", () => {
-    state.mirrorMode = state.mirrorMode === "fb" ? null : "fb";
-    document.getElementById("btnMirrorFB").classList.toggle("active", state.mirrorMode === "fb");
-    document.getElementById("btnMirrorRL").classList.remove("active");
-    refreshLabUI();
-  });
-
-  // Initial structure: L-Blok
-  labStage.cubes = cubesArrayToMap(APP_DATA.presets["L-Blok"], true);
-  refreshLabUI();
-}
-
-/* =====================================================================
-   MOD 2: GÖRÜNÜM ÇİZ
-   ===================================================================== */
-const VIEW_LABELS_TR = { front: "ÖNDEN", back: "ARKADAN", right: "SAĞDAN", left: "SOLDAN", top: "ÜSTTEN" };
-const VIEW_DIRS_TR = {
-  front: ["Sol", "Üst Katlar", "Sağ"],
-  back:  ["Sağ (Arkadan)", "Üst Katlar", "Sol (Arkadan)"],
-  right: ["Ön Taraf", "Üst Katlar", "Arka Taraf"],
-  left:  ["Arka Taraf", "Üst Katlar", "Ön Taraf"],
-  top:   ["Sol", "Üst: Arka · Alt: Ön", "Sağ"],
-};
-
-function currentDrawTask() {
-  return state.drawCustomTask || APP_DATA.drawTasks[state.drawIdx];
-}
-
-function renderDrawTask() {
-  const t = currentDrawTask();
-  drawStage.cubes = cubesArrayToMap(t.cubes, true);
-  drawStage.setView("iso");
-
-  document.getElementById("drawTaskBadge").textContent = state.drawCustomTask
-    ? "Rastgele Görev" : `Görev ${state.drawIdx + 1} / ${APP_DATA.drawTasks.length}`;
-  document.getElementById("drawTargetPill").textContent = `Hedef: ${VIEW_LABELS_TR[t.view]}`;
-  document.getElementById("drawTargetName").textContent = VIEW_LABELS_TR[t.view];
-  const [dl, dh, dr] = VIEW_DIRS_TR[t.view];
-  document.getElementById("drawDirLeft").textContent = dl;
-  document.getElementById("drawDirHint").textContent = dh;
-  document.getElementById("drawDirRight").textContent = dr;
-
-  state.drawGrid = Array.from({ length: 5 }, () => Array(5).fill(false));
-  state.drawChecked = false;
-  document.getElementById("drawFeedback").style.display = "none";
-  document.getElementById("drawAwardRow").style.display = "none";
-
-  // Pills
-  const pills = document.getElementById("drawTaskPills");
-  pills.innerHTML = "";
-  APP_DATA.drawTasks.forEach((dt, idx) => {
-    const b = document.createElement("button");
-    b.className = "mission-pill" + (!state.drawCustomTask && idx === state.drawIdx ? " active" : "");
-    b.textContent = `G${idx + 1}`;
-    b.title = dt.title;
-    b.addEventListener("click", () => {
-      state.drawCustomTask = null;
-      state.drawIdx = idx;
-      renderDrawTask();
-    });
-    pills.appendChild(b);
-  });
-
-  renderDrawBoard();
-}
-
-function renderDrawBoard(feedbackMat = null) {
-  const board = document.getElementById("drawBoard");
-  board.innerHTML = "";
-  for (let r = 0; r < 5; r++) {
-    for (let c = 0; c < 5; c++) {
-      const cell = document.createElement("button");
-      cell.type = "button";
-      cell.className = "draw-cell";
-      const on = state.drawGrid[r][c];
-      if (feedbackMat) {
-        const exp = feedbackMat[r][c].filled;
-        if (on && exp) { cell.classList.add("fb-ok"); cell.textContent = "✓"; }
-        else if (!on && exp) { cell.classList.add("fb-miss"); cell.textContent = "?"; }
-        else if (on && !exp) { cell.classList.add("fb-extra"); cell.textContent = "✕"; }
-      } else if (on) {
-        cell.classList.add("on");
-      }
-      cell.addEventListener("click", () => {
-        state.drawGrid[r][c] = !state.drawGrid[r][c];
-        state.drawChecked = false;
-        sfx.paint();
-        renderDrawBoard();
       });
-      board.appendChild(cell);
+      rootGroup.remove(child);
     }
-  }
-}
+    hingeEntries = [];
 
-function initDraw() {
-  document.getElementById("btnAlignDrawCam").addEventListener("click", () => {
-    drawStage.setView(currentDrawTask().view);
-    sfx.paint();
-  });
-  document.getElementById("btnDrawClear").addEventListener("click", () => {
-    state.drawGrid = Array.from({ length: 5 }, () => Array(5).fill(false));
-    document.getElementById("drawFeedback").style.display = "none";
-    document.getElementById("drawAwardRow").style.display = "none";
-    renderDrawBoard(); sfx.del();
-  });
-  document.getElementById("btnDrawCheck").addEventListener("click", () => {
-    const t = currentDrawTask();
-    const exp = getOrthoMatrix(drawStage.cubes, t.view);
-    renderDrawBoard(exp);
-    const ok = matricesEqual(exp, state.drawGrid);
-    const fb = document.getElementById("drawFeedback");
-    fb.style.display = "block";
-    if (ok) {
-      fb.className = "feedback-banner ok";
-      fb.textContent = `🎉 Harika! ${VIEW_LABELS_TR[t.view]} görünümü tamamen doğru!`;
-      document.getElementById("drawAwardRow").style.display = "grid";
-      sfx.ok();
-    } else {
-      let miss = 0, extra = 0;
-      for (let r=0;r<5;r++) for (let c=0;c<5;c++) {
-        if (exp[r][c].filled && !state.drawGrid[r][c]) miss++;
-        if (!exp[r][c].filled && state.drawGrid[r][c]) extra++;
+    const dims = getDims();
+    const net = getActiveNet();
+    const { nodes, rootIdx } = buildNetTree(net, dims);
+
+    // Kök yüzü merkeze al (açıkken dengeli görünüm için)
+    const maxExtent = Math.max(dims.w, dims.d, dims.h) * 2.5;
+    camRadius = Math.max(10, Math.min(32, maxExtent * 1.45));
+
+    const faceGroups = new Array(nodes.length);
+
+    function createNodeMesh(node, parentGroup) {
+      const colorInfo = faceColorInfo(node.faceKey);
+      const tex = makeFaceTexture(node.fw, node.fd, node.faceKey, colorInfo);
+
+      const hinge = new THREE.Group();
+      const faceBody = new THREE.Group();
+
+      // Menteşe konumu (parent yerel koordinatında)
+      if (node.parent >= 0) {
+        const pn = nodes[node.parent];
+        if (node.dirFromParent === 'right') {
+          hinge.position.set(pn.fw / 2, 0, 0);
+          faceBody.position.set(node.fw / 2, 0, 0);
+        } else if (node.dirFromParent === 'left') {
+          hinge.position.set(-pn.fw / 2, 0, 0);
+          faceBody.position.set(-node.fw / 2, 0, 0);
+        } else if (node.dirFromParent === 'down') {
+          hinge.position.set(0, 0, pn.fd / 2);
+          faceBody.position.set(0, 0, node.fd / 2);
+        } else if (node.dirFromParent === 'up') {
+          hinge.position.set(0, 0, -pn.fd / 2);
+          faceBody.position.set(0, 0, -node.fd / 2);
+        }
+        hingeEntries.push({ hinge, dir: node.dirFromParent });
       }
-      fb.className = "feedback-banner warn";
-      fb.textContent = `Yaklaştın! ${miss} eksik (sarı ?), ${extra} fazla (kırmızı ✕) kare var. Kamerayı hizalayıp tekrar dene.`;
-      document.getElementById("drawAwardRow").style.display = "none";
-      sfx.err();
+
+      // Çok ince levha (üst ve alt yüzler hafif görünür, z-fighting yok)
+      const geo = new THREE.BoxGeometry(node.fw - 0.03, 0.06, node.fd - 0.03);
+      const sideMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 });
+      const topMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.45, metalness: 0.05 });
+      const botMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55, metalness: 0.02 });
+      const mesh = new THREE.Mesh(geo, [sideMat, sideMat, topMat, botMat, sideMat, sideMat]);
+      faceBody.add(mesh);
+
+      // İnce kenar çizgisi
+      const edges = new THREE.EdgesGeometry(new THREE.BoxGeometry(node.fw, 0.065, node.fd));
+      const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 }));
+      faceBody.add(line);
+
+      hinge.add(faceBody);
+      parentGroup.add(hinge);
+      faceGroups[node.idx] = faceBody;
+
+      for (const chIdx of node.children) {
+        createNodeMesh(nodes[chIdx], faceBody);
+      }
     }
-  });
-  document.getElementById("btnDrawReveal").addEventListener("click", () => {
-    const t = currentDrawTask();
-    const exp = getOrthoMatrix(drawStage.cubes, t.view);
-    for (let r=0;r<5;r++) for (let c=0;c<5;c++) state.drawGrid[r][c] = exp[r][c].filled;
-    renderDrawBoard(exp);
-    const fb = document.getElementById("drawFeedback");
-    fb.style.display = "block";
-    fb.className = "feedback-banner info";
-    fb.textContent = `👁️ Doğru ${VIEW_LABELS_TR[t.view]} görünümü gösterildi. İstersen "Kamerayı Hizala" ile karşılaştır!`;
-    sfx.paint();
-  });
-  document.getElementById("btnDrawNext").addEventListener("click", () => {
-    state.drawCustomTask = null;
-    state.drawIdx = (state.drawIdx + 1) % APP_DATA.drawTasks.length;
-    renderDrawTask(); sfx.paint();
-  });
-  document.getElementById("btnDrawRandom").addEventListener("click", () => {
-    const vs = ["front", "right", "left", "back", "top"];
-    const cubes = mapToArray(generateRandomStructure(5, 11));
-    state.drawCustomTask = { id: 99, difficulty: "Karışık", title: "Rastgele Yapı", view: vs[Math.floor(Math.random()*vs.length)], cubes };
-    renderDrawTask(); sfx.place();
-  });
-  document.querySelectorAll("#drawAwardRow button").forEach(b => {
-    b.addEventListener("click", () => { addScore(b.dataset.award, 10); b.parentElement.style.display = "none"; });
-  });
-  renderDrawTask();
-}
 
-/* =====================================================================
-   MOD 3: YAPI KUR (En Az / En Çok Kesin Kanıtlı)
-   ===================================================================== */
-function currentMission() { return APP_DATA.missions[state.buildIdx]; }
-
-function refreshBuildUI() {
-  const ms = currentMission();
-  const count = buildStage.cubes.size;
-  document.getElementById("buildCubeCount").textContent = `🧱 ${count} Küp`;
-  document.getElementById("bCurCount").textContent = count;
-  document.getElementById("bMinVal").textContent = state.buildRangeRevealed ? ms.minCount : "?";
-  document.getElementById("bMaxVal").textContent = state.buildRangeRevealed ? ms.maxCount : "?";
-
-  const grounded = isGroundedMap(buildStage.cubes);
-  const sb = document.getElementById("buildSupportBadge");
-  sb.textContent = grounded ? "✓ Tabandan Destekli" : "⚠ Uçan Küp Var";
-  sb.className = "hud-pill " + (grounded ? "ok" : "warn");
-
-  document.getElementById("buildUndo").disabled = state.buildUndo.length === 0;
-  document.getElementById("buildCanvas").classList.toggle("tool-edit", state.buildTool !== "rot");
-
-  // Target views with live match badge
-  const tv = document.getElementById("buildTargetViews");
-  tv.innerHTML = "";
-  const defs = [
-    { id: "front", label: "Önden", target: ms.front },
-    { id: "right", label: "Sağdan", target: ms.right },
-    { id: "top",   label: "Üstten", target: ms.top },
-  ];
-  defs.forEach(d => {
-    const cur = getOrthoMatrix(buildStage.cubes, d.id);
-    const match = matricesEqual(cur, d.target);
-    const box = document.createElement("div");
-    box.className = "view-box " + (match ? "match" : (count > 0 ? "miss" : ""));
-    box.innerHTML = `<div class="view-box-title"><span>${d.label}</span><span class="cnt">${match ? "✓" : countFilled(d.target)}</span></div>`;
-    box.appendChild(buildOrthoGridEl(d.target, false));
-    box.addEventListener("click", () => { buildStage.setView(d.id); sfx.paint(); });
-    tv.appendChild(box);
-  });
-
-  buildStage.render();
-}
-
-function loadBuildMission(idx) {
-  state.buildIdx = idx;
-  state.buildRangeRevealed = false;
-  state.buildUndo = [];
-  buildStage.cubes.clear();
-  const ms = currentMission();
-  document.getElementById("buildDiffBadge").textContent = ms.difficulty;
-  document.getElementById("buildMissionTitle").textContent = `Görev ${ms.id}: ${ms.title}`;
-  document.getElementById("buildMissionHint").textContent = ms.hint;
-  document.getElementById("buildFeedback").style.display = "none";
-  document.getElementById("buildAwardRow").style.display = "none";
-
-  const pills = document.getElementById("buildMissionPills");
-  pills.innerHTML = "";
-  APP_DATA.missions.forEach((m, i) => {
-    const b = document.createElement("button");
-    b.className = "mission-pill" + (i === idx ? " active" : "") + (state.buildDone.has(m.id) ? " done" : "");
-    b.textContent = `G${m.id}`;
-    b.addEventListener("click", () => loadBuildMission(i));
-    pills.appendChild(b);
-  });
-  refreshBuildUI();
-}
-
-function initBuild() {
-  const swEl = document.getElementById("buildSwatches");
-  PALETTE.forEach((col, i) => {
-    const b = document.createElement("button");
-    b.className = "swatch" + (i === 0 ? " active" : "");
-    b.style.background = col;
-    b.addEventListener("click", () => {
-      state.buildColor = col;
-      swEl.querySelectorAll(".swatch").forEach(x => x.classList.remove("active"));
-      b.classList.add("active");
-      sfx.paint();
-    });
-    swEl.appendChild(b);
-  });
-
-  document.querySelectorAll("#buildTools button").forEach(b => {
-    b.addEventListener("click", () => {
-      state.buildTool = b.dataset.tool;
-      document.querySelectorAll("#buildTools button").forEach(x => x.classList.toggle("active", x === b));
-      document.getElementById("buildCanvas").classList.toggle("tool-edit", state.buildTool !== "rot");
-      sfx.paint();
-    });
-  });
-
-  document.getElementById("buildUndo").addEventListener("click", () => {
-    if (!state.buildUndo.length) return;
-    buildStage.cubes = cubesArrayToMap(state.buildUndo.pop(), false);
-    sfx.del(); refreshBuildUI();
-  });
-  document.getElementById("buildClear").addEventListener("click", () => {
-    if (buildStage.cubes.size === 0) return;
-    state.buildUndo.push(mapToArray(buildStage.cubes));
-    buildStage.cubes.clear();
-    document.getElementById("buildFeedback").style.display = "none";
-    document.getElementById("buildAwardRow").style.display = "none";
-    sfx.del(); refreshBuildUI();
-  });
-
-  document.getElementById("btnBuildRevealRange").addEventListener("click", () => {
-    state.buildRangeRevealed = true;
-    sfx.paint(); refreshBuildUI();
-  });
-  document.getElementById("btnShowMinExample").addEventListener("click", () => {
-    const ms = currentMission();
-    state.buildUndo.push(mapToArray(buildStage.cubes));
-    state.buildRangeRevealed = true;
-    buildStage.cubes = cubesArrayToMap(ms.minCubes, true);
-    const fb = document.getElementById("buildFeedback");
-    fb.style.display = "block";
-    fb.className = "feedback-banner info";
-    fb.textContent = `📉 En AZ küplü geçerli çözüm yüklendi: ${ms.minCount} küp (tabandan destekli).`;
-    sfx.place(); refreshBuildUI();
-  });
-  document.getElementById("btnShowMaxExample").addEventListener("click", () => {
-    const ms = currentMission();
-    state.buildUndo.push(mapToArray(buildStage.cubes));
-    state.buildRangeRevealed = true;
-    buildStage.cubes = cubesArrayToMap(ms.maxCubes, true);
-    const fb = document.getElementById("buildFeedback");
-    fb.style.display = "block";
-    fb.className = "feedback-banner info";
-    fb.textContent = `📈 En ÇOK küplü geçerli çözüm yüklendi: ${ms.maxCount} küp (tabandan destekli).`;
-    sfx.place(); refreshBuildUI();
-  });
-
-  document.getElementById("btnBuildCheck").addEventListener("click", () => {
-    const ms = currentMission();
-    const okF = matricesEqual(getOrthoMatrix(buildStage.cubes, "front"), ms.front);
-    const okR = matricesEqual(getOrthoMatrix(buildStage.cubes, "right"), ms.right);
-    const okT = matricesEqual(getOrthoMatrix(buildStage.cubes, "top"), ms.top);
-    const grd = isGroundedMap(buildStage.cubes);
-    const fb = document.getElementById("buildFeedback");
-    fb.style.display = "block";
-
-    if (okF && okR && okT && grd) {
-      state.buildDone.add(ms.id);
-      state.buildRangeRevealed = true;
-      fb.className = "feedback-banner ok";
-      const diffTxt = ms.minCount === ms.maxCount
-        ? `Bu görünümler yalnızca ${ms.minCount} küple kurulabilir (tek çözüm).`
-        : `Bu görünümler ${ms.minCount} ile ${ms.maxCount} arası küple kurulabilir; sen ${buildStage.cubes.size} küp kullandın!`;
-      fb.textContent = `🎉 Mükemmel! Tüm görünümler eksiksiz sağlandı. ${diffTxt}`;
-      document.getElementById("buildAwardRow").style.display = "grid";
-      sfx.ok();
-      refreshBuildUI();
-      // Rozet güncelle
-      const pill = document.querySelectorAll("#buildMissionPills button")[state.buildIdx];
-      if (pill) pill.classList.add("done");
-    } else {
-      const bad = [];
-      if (!okF) bad.push("Önden");
-      if (!okR) bad.push("Sağdan");
-      if (!okT) bad.push("Üstten");
-      fb.className = "feedback-banner warn";
-      fb.textContent = (!grd ? "⚠️ Uçan (desteksiz) küp var! " : "") +
-        (bad.length ? `Uyumsuz görünümler: ${bad.join(", ")}. Yeşil tikleri tamamla.` : "Tabandan destekli hâle getir!");
-      document.getElementById("buildAwardRow").style.display = "none";
-      sfx.err();
-    }
-  });
-  document.getElementById("btnBuildNext").addEventListener("click", () => {
-    loadBuildMission((state.buildIdx + 1) % APP_DATA.missions.length);
-    sfx.paint();
-  });
-  document.querySelectorAll("#buildAwardRow button").forEach(b => {
-    b.addEventListener("click", () => { addScore(b.dataset.award, 10); b.parentElement.style.display = "none"; });
-  });
-
-  loadBuildMission(0);
-}
-
-/* =====================================================================
-   MOD 4: İLİŞKİ & YARIŞMA
-   ===================================================================== */
-function stopQuizTimer() {
-  if (state.timerHandle) { clearInterval(state.timerHandle); state.timerHandle = null; }
-  state.timerRunning = false;
-  document.getElementById("btnTimerToggle").textContent = "▶ Başlat";
-}
-function startQuizTimer() {
-  stopQuizTimer();
-  if (state.timerSec === 0 || state.quizAnswers[state.quizIdx] !== undefined) {
-    document.getElementById("qTimerText").textContent = state.timerSec === 0 ? "♾️" : `${state.timerLeft} sn`;
-    return;
+    createNodeMesh(nodes[rootIdx], rootGroup);
+    applyFoldAngles();
+    updateCamera();
   }
-  state.timerRunning = true;
-  document.getElementById("btnTimerToggle").textContent = "⏸ Duraklat";
-  state.timerHandle = setInterval(() => {
-    state.timerLeft = Math.max(0, state.timerLeft - 1);
-    document.getElementById("qTimerText").textContent = `${state.timerLeft} sn`;
-    document.getElementById("qTimerBar").style.width = `${(state.timerLeft / state.timerSec) * 100}%`;
-    if (state.timerLeft <= 5 && state.timerLeft > 0) sfx.tick();
-    if (state.timerLeft === 0) {
-      stopQuizTimer();
-      sfx.err();
+
+  function applyFoldAngles() {
+    // foldPct: 0 = kapalı (90°), 100 = tamamen açık (0°)
+    const closedFrac = 1 - state.foldPct / 100;
+    const angle = closedFrac * (Math.PI / 2);
+
+    hingeEntries.forEach(({ hinge, dir }) => {
+      hinge.rotation.set(0, 0, 0);
+      if (dir === 'right') hinge.rotation.z = angle;
+      if (dir === 'left')  hinge.rotation.z = -angle;
+      if (dir === 'down')  hinge.rotation.x = -angle;
+      if (dir === 'up')    hinge.rotation.x = angle;
+    });
+
+    const badge = document.getElementById('foldBadge');
+    if (badge) {
+      if (state.foldPct === 0) badge.textContent = 'Tam Kapalı (3D)';
+      else if (state.foldPct === 100) badge.textContent = 'Tam Açık (2D Açınım)';
+      else badge.textContent = `Açıklık: %${Math.round(state.foldPct)}`;
     }
-  }, 1000);
-}
+  }
 
-function renderQuizQuestion() {
-  const q = APP_DATA.quiz[state.quizIdx];
-  document.getElementById("qProgress").textContent = `Soru ${state.quizIdx + 1} / ${APP_DATA.quiz.length}`;
-  document.getElementById("qTag").textContent = q.tag;
-  document.getElementById("qText").textContent = q.text;
-  document.getElementById("btnQuizPrev").disabled = state.quizIdx === 0;
-  document.getElementById("btnQuizNext").textContent = state.quizIdx === APP_DATA.quiz.length - 1 ? "İlk Soruya Dön ↺" : "Sonraki Soru ➡";
+  let lastTime = 0;
+  function animate(time) {
+    requestAnimationFrame(animate);
+    if (state.isAnimating) {
+      const dt = lastTime ? Math.min(0.05, (time - lastTime) / 1000) : 0.016;
+      state.foldPct += state.animDir * dt * 42;
+      if (state.foldPct >= 100) {
+        state.foldPct = 100;
+        state.isAnimating = false;
+        updateAnimBtn();
+      } else if (state.foldPct <= 0) {
+        state.foldPct = 0;
+        state.isAnimating = false;
+        updateAnimBtn();
+      }
+      document.getElementById('foldSlider').value = Math.round(state.foldPct);
+      applyFoldAngles();
+    }
+    lastTime = time;
+    renderer.render(scene, camera);
+  }
 
-  // Preview 3D veya 2B görünümler
-  const cv = document.getElementById("quizCanvas");
-  const vw = document.getElementById("quizViewsWrap");
-  quizStage.cubes = cubesArrayToMap(q.cubes, true);
-  quizStage.highlightCube = q.highlightCube ? { pos: q.highlightCube, mode: q.highlightMode || "target" } : null;
+  function updateAnimBtn() {
+    const txt = document.getElementById('animateFoldText');
+    const icon = document.getElementById('animateFoldIcon');
+    if (!txt) return;
+    if (state.isAnimating) {
+      txt.textContent = 'Durdur';
+      icon.setAttribute('data-lucide', 'pause');
+    } else {
+      txt.textContent = state.foldPct >= 50 ? 'Kapat' : 'Aç';
+      icon.setAttribute('data-lucide', 'play');
+    }
+    if (window.lucide) lucide.createIcons();
+  }
 
-  if (q.showViews) {
-    cv.style.display = "none";
-    vw.style.display = "block";
-    vw.innerHTML = "";
-    const g = document.createElement("div");
-    if (q.viewMode === "all3") {
-      g.className = "views-grid three";
-      [["front","Önden"],["right","Sağdan"],["top","Üstten"]].forEach(([id, lb]) => {
-        const box = document.createElement("div");
-        box.className = "view-box";
-        box.innerHTML = `<div class="view-box-title"><span>${lb}</span></div>`;
-        box.appendChild(buildOrthoGridEl(getOrthoMatrix(quizStage.cubes, id), false));
-        g.appendChild(box);
+  // ==============================
+  // SVG KÜÇÜK ÖNİZLEME & 2D AÇINIM
+  // ==============================
+  function renderNetThumbSVG(netDef, size = 56) {
+    const rs = netDef.coords.map(p => p[0]);
+    const cs = netDef.coords.map(p => p[1]);
+    const minR = Math.min(...rs), maxR = Math.max(...rs);
+    const minC = Math.min(...cs), maxC = Math.max(...cs);
+    const rows = maxR - minR + 1;
+    const cols = maxC - minC + 1;
+    const pad = 6;
+    const cell = Math.min((size - pad * 2) / cols, (size - pad * 2) / rows);
+    const ox = (size - cols * cell) / 2;
+    const oy = (size - rows * cell) / 2;
+
+    const dims = getDims();
+    const { nodes } = buildNetTree(netDef, dims);
+
+    let rects = '';
+    nodes.forEach((n, idx) => {
+      const x = ox + (n.c - minC) * cell;
+      const y = oy + (n.r - minR) * cell;
+      const col = faceColorInfo(n.faceKey).hex;
+      rects += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(cell - 1.5).toFixed(1)}" height="${(cell - 1.5).toFixed(1)}" rx="2.5" fill="${col}" stroke="#ffffff" stroke-width="1" />`;
+    });
+
+    return `<svg viewBox="0 0 ${size} ${size}" class="w-full h-12 mx-auto">${rects}</svg>`;
+  }
+
+  function render2DNet() {
+    const svg = document.getElementById('net2dSvg');
+    const net = getActiveNet();
+    const dims = getDims();
+    const { nodes } = buildNetTree(net, dims);
+
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    nodes.forEach(n => {
+      minX = Math.min(minX, n.px - n.fw / 2);
+      maxX = Math.max(maxX, n.px + n.fw / 2);
+      minY = Math.min(minY, n.py - n.fd / 2);
+      maxY = Math.max(maxY, n.py + n.fd / 2);
+    });
+
+    const totalW = maxX - minX;
+    const totalH = maxY - minY;
+    const pad = 55;
+    const vw = 800, vh = 500;
+    const scale = Math.min((vw - pad * 2) / totalW, (vh - pad * 2) / totalH);
+    const ox = (vw - totalW * scale) / 2;
+    const oy = (vh - totalH * scale) / 2;
+
+    let content = '';
+    nodes.forEach(n => {
+      const x = ox + (n.px - n.fw / 2 - minX) * scale;
+      const y = oy + (n.py - n.fd / 2 - minY) * scale;
+      const rw = n.fw * scale;
+      const rh = n.fd * scale;
+      const col = faceColorInfo(n.faceKey);
+      const area = n.fw * n.fd;
+
+      content += `<g>
+        <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${rw.toFixed(1)}" height="${rh.toFixed(1)}" fill="${col.light}" stroke="${col.hex}" stroke-width="3" rx="3" />`;
+
+      if (state.showLabels) {
+        const fs = Math.max(10, Math.min(18, Math.min(rw, rh) * 0.16));
+        content += `
+          <text x="${(x + rw / 2).toFixed(1)}" y="${(y + rh / 2 - fs * 0.65).toFixed(1)}" text-anchor="middle" fill="${col.text}" font-size="${(fs * 0.85).toFixed(1)}" font-weight="700">${state.shape === 'cube' ? 'Kare' : col.label}</text>
+          <text x="${(x + rw / 2).toFixed(1)}" y="${(y + rh / 2 + fs * 0.55).toFixed(1)}" text-anchor="middle" fill="${col.text}" font-size="${fs.toFixed(1)}" font-weight="800">${area} ${state.unit}²</text>
+          <text x="${(x + rw / 2).toFixed(1)}" y="${(y + 13).toFixed(1)}" text-anchor="middle" fill="${col.border}" font-size="${Math.max(9, Math.min(13, rw * 0.16)).toFixed(1)}" font-weight="700">${n.fw} ${state.unit}</text>
+          <text x="${(x + 12).toFixed(1)}" y="${(y + rh / 2).toFixed(1)}" text-anchor="middle" fill="${col.border}" font-size="${Math.max(9, Math.min(13, rh * 0.16)).toFixed(1)}" font-weight="700" transform="rotate(-90 ${(x + 12).toFixed(1)} ${(y + rh / 2).toFixed(1)})">${n.fd} ${state.unit}</text>
+        `;
+      }
+      content += `</g>`;
+    });
+
+    svg.innerHTML = content;
+
+    // Yazdırma başlığı
+    const shapeLabel = state.shape === 'cube' ? 'Küp' : state.shape === 'square_prism' ? 'Kare Prizma' : 'Dikdörtgenler Prizması';
+    document.getElementById('printTitle').textContent = `${shapeLabel} — ${net.name} Açınımı`;
+    const totalArea = 2 * (dims.w * dims.d + dims.w * dims.h + dims.d * dims.h);
+    document.getElementById('printSubtitle').textContent = `Ölçüler: ${dims.w} ${state.unit} × ${dims.d} ${state.unit} × ${dims.h} ${state.unit} | Toplam Yüzey Alanı: ${totalArea} ${state.unit}²`;
+
+    // Lejant
+    const legend = document.getElementById('net2dLegend');
+    if (state.shape === 'cube' && !state.pairColors) {
+      legend.innerHTML = `<span class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200"><span class="w-3 h-3 rounded bg-indigo-600"></span>6 Eş Kare Yüz (${dims.w}×${dims.w} = ${dims.w*dims.w} ${state.unit}²)</span>`;
+    } else {
+      legend.innerHTML = `
+        <span class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200"><span class="w-3 h-3 rounded bg-blue-600"></span>Alt / Üst: ${dims.w}×${dims.d} = ${dims.w*dims.d} ${state.unit}²</span>
+        <span class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200"><span class="w-3 h-3 rounded bg-emerald-600"></span>Ön / Arka: ${dims.w}×${dims.h} = ${dims.w*dims.h} ${state.unit}²</span>
+        <span class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200"><span class="w-3 h-3 rounded bg-amber-600"></span>Sol / Sağ: ${dims.d}×${dims.h} = ${dims.d*dims.h} ${state.unit}²</span>
+      `;
+    }
+  }
+
+  // ==============================
+  // UI & HESAP GÜNCELLEMELERİ
+  // ==============================
+  function updateAreaPanel() {
+    const dims = getDims();
+    const u = state.unit;
+    const baseA = dims.w * dims.d;
+    const frontA = dims.w * dims.h;
+    const sideA = dims.d * dims.h;
+    const total = 2 * (baseA + frontA + sideA);
+    const vol = dims.w * dims.d * dims.h;
+
+    document.getElementById('sceneAreaBadge').textContent = state.hideAnswer
+      ? `Yüzey Alanı: ??? ${u}²`
+      : `Yüzey Alanı: ${total} ${u}²`;
+
+    const formulaText = document.getElementById('formulaText');
+    const formulaSub = document.getElementById('formulaSub');
+    const breakdown = document.getElementById('areaBreakdown');
+    const totalFormula = document.getElementById('totalAreaFormula');
+    const totalVal = document.getElementById('totalAreaValue');
+    const volVal = document.getElementById('volumeValue');
+
+    const mask = (str) => state.hideAnswer ? '???' : str;
+
+    if (state.shape === 'cube') {
+      formulaText.textContent = 'Alan = 6 × a²';
+      formulaSub.textContent = 'Küpün 6 yüzünün tamamı eş karelerdir.';
+      breakdown.innerHTML = `
+        <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-100 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-bold text-indigo-900">1 Kare Yüz Alanı</div>
+            <div class="text-xs text-indigo-700 font-mono mt-0.5">${dims.w} × ${dims.w} = ${mask(baseA + ' ' + u + '²')}</div>
+          </div>
+          <span class="px-2 py-0.5 rounded-lg bg-white text-indigo-700 text-xs font-extrabold border border-indigo-200">× 6</span>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 leading-relaxed">
+          6 eş yüzün toplamı: <strong>6 × ${mask(baseA)}</strong> = <strong>${mask(total + ' ' + u + '²')}</strong>
+        </div>
+      `;
+      totalFormula.textContent = state.hideAnswer ? '6 × (a × a)' : `6 × ${baseA} = ${total}`;
+    } else if (state.shape === 'square_prism') {
+      formulaText.textContent = 'Alan = 2·a² + 4·a·h';
+      formulaSub.textContent = '2 eş kare taban + 4 eş dikdörtgen yan yüz.';
+      breakdown.innerHTML = `
+        <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-100 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-bold text-blue-900 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>Taban ve Üst (2 Kare)</div>
+            <div class="text-xs text-blue-700 font-mono mt-0.5">2 × (${dims.w} × ${dims.w}) = ${mask((2 * baseA) + ' ' + u + '²')}</div>
+          </div>
+          <span class="text-xs font-extrabold text-blue-800">${mask(2 * baseA)}</span>
+        </div>
+        <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-100 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-bold text-emerald-900 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>Yan Yüzler (4 Dikdörtgen)</div>
+            <div class="text-xs text-emerald-700 font-mono mt-0.5">4 × (${dims.w} × ${dims.h}) = ${mask((4 * frontA) + ' ' + u + '²')}</div>
+          </div>
+          <span class="text-xs font-extrabold text-emerald-800">${mask(4 * frontA)}</span>
+        </div>
+      `;
+      totalFormula.textContent = state.hideAnswer ? '2·a² + 4·a·h' : `${2 * baseA} + ${4 * frontA} = ${total}`;
+    } else {
+      formulaText.textContent = 'Alan = 2 × (a·b + a·h + b·h)';
+      formulaSub.textContent = 'Karşılıklı yüz çiftleri birbirine eştir.';
+      breakdown.innerHTML = `
+        <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-100 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-bold text-blue-900 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>Alt &amp; Üst Taban</div>
+            <div class="text-xs text-blue-700 font-mono mt-0.5">2 × (${dims.w} × ${dims.d}) = ${mask((2 * baseA) + ' ' + u + '²')}</div>
+          </div>
+          <span class="text-xs font-extrabold text-blue-800">${mask(2 * baseA)}</span>
+        </div>
+        <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-100 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-bold text-emerald-900 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>Ön &amp; Arka Yüz</div>
+            <div class="text-xs text-emerald-700 font-mono mt-0.5">2 × (${dims.w} × ${dims.h}) = ${mask((2 * frontA) + ' ' + u + '²')}</div>
+          </div>
+          <span class="text-xs font-extrabold text-emerald-800">${mask(2 * frontA)}</span>
+        </div>
+        <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-100 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-bold text-amber-900 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-600"></span>Sol &amp; Sağ Yüz</div>
+            <div class="text-xs text-amber-700 font-mono mt-0.5">2 × (${dims.d} × ${dims.h}) = ${mask((2 * sideA) + ' ' + u + '²')}</div>
+          </div>
+          <span class="text-xs font-extrabold text-amber-800">${mask(2 * sideA)}</span>
+        </div>
+      `;
+      totalFormula.textContent = state.hideAnswer ? '2 × (ab + ah + bh)' : `${2 * baseA} + ${2 * frontA} + ${2 * sideA} = ${total}`;
+    }
+
+    totalVal.textContent = state.hideAnswer ? `??? ${u}²` : `${total} ${u}²`;
+    volVal.textContent = state.hideAnswer ? `??? ${u}³` : `${vol} ${u}³`;
+  }
+
+  function renderNetPicker() {
+    const nets = getActiveNets();
+    if (!nets.some(n => n.id === state.netId)) state.netId = nets[0].id;
+    const active = getActiveNet();
+
+    document.getElementById('activeNetTitle').textContent = active.name;
+    document.getElementById('netCountBadge').textContent = `${nets.length} Çeşit`;
+
+    const grid = document.getElementById('netPickerGrid');
+    grid.innerHTML = nets.map(n => `
+      <button data-net="${n.id}" class="net-thumb rounded-xl border-2 border-slate-200 bg-white p-2 text-center ${n.id === state.netId ? 'active' : ''}">
+        ${renderNetThumbSVG(n, 56)}
+        <div class="text-[10px] font-bold text-slate-700 mt-1 truncate">${n.name.replace('1-4-1 ', '').replace('2-3-1 ', '')}</div>
+      </button>
+    `).join('');
+
+    grid.querySelectorAll('button[data-net]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.netId = btn.dataset.net;
+        renderNetPicker();
+        rebuild3D();
+        render2DNet();
       });
-    } else {
-      const id = q.viewMode || "front";
-      g.style.maxWidth = "210px"; g.style.margin = "0 auto";
-      const box = document.createElement("div");
-      box.className = "view-box";
-      box.innerHTML = `<div class="view-box-title"><span>${VIEW_LABELS_TR[id]} Görünüm</span></div>`;
-      box.appendChild(buildOrthoGridEl(getOrthoMatrix(quizStage.cubes, id), false));
-      g.appendChild(box);
-    }
-    vw.appendChild(g);
-  } else {
-    vw.style.display = "none";
-    cv.style.display = "block";
-    // Q5 ghost arka küpü net göstermek için sol-ön açı kullan
-    if (q.id === 5) quizStage.setAnglesImmediate(-0.72, 0.56);
-    else quizStage.setAnglesImmediate(0.68, 0.56);
-    setTimeout(() => quizStage.resize(), 10);
+    });
   }
 
-  // Seçenekler
-  const chosen = state.quizAnswers[state.quizIdx];
-  const optsEl = document.getElementById("qOptions");
-  optsEl.innerHTML = "";
-  const letters = ["A", "B", "C", "D"];
-  q.options.forEach((optText, i) => {
-    const b = document.createElement("button");
-    b.className = "opt-btn";
-    b.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${optText}</span>`;
-    if (chosen !== undefined) {
-      b.disabled = true;
-      if (i === q.answer) b.classList.add("correct");
-      else if (i === chosen && chosen !== q.answer) b.classList.add("wrong");
-    }
-    b.addEventListener("click", () => {
-      if (state.quizAnswers[state.quizIdx] !== undefined) return;
-      state.quizAnswers[state.quizIdx] = i;
-      stopQuizTimer();
-      if (i === q.answer) {
-        addScore(state.turn, 10);
-      } else {
-        sfx.err();
-      }
-      // Sırayı diğer takıma geçir
-      state.turn = state.turn === "a" ? "b" : "a";
-      updateScoresUI();
-      renderQuizQuestion();
-    });
-    optsEl.appendChild(b);
-  });
+  function renderGallery() {
+    const nets = getActiveNets();
+    const shapeLabel = state.shape === 'cube' ? 'Küpün' : state.shape === 'square_prism' ? 'Kare Prizmanın' : 'Dikdörtgenler Prizmasının';
+    document.getElementById('galleryTitle').textContent = `${shapeLabel} ${nets.length} Farklı Açınımı`;
+    document.getElementById('galleryBadge').textContent = `${nets.length} Geçerli Açınım`;
 
-  const ex = document.getElementById("qExplainBox");
-  if (chosen !== undefined) {
-    ex.style.display = "block";
-    ex.className = chosen === q.answer ? "feedback-banner ok" : "feedback-banner err";
-    ex.innerHTML = `<strong>${chosen === q.answer ? "✓ Doğru!" : "✕ Yanlış!"}</strong> ${q.explain}`;
-  } else {
-    ex.style.display = "none";
-  }
-
-  state.timerLeft = state.timerSec;
-  document.getElementById("qTimerBar").style.width = "100%";
-  document.getElementById("qTimerText").textContent = state.timerSec === 0 ? "♾️" : `${state.timerLeft} sn`;
-  if (state.mode === "quiz" && chosen === undefined && state.timerSec > 0) startQuizTimer();
-  else stopQuizTimer();
-}
-
-function initQuiz() {
-  document.getElementById("qTimerSel").addEventListener("change", e => {
-    state.timerSec = Number(e.target.value);
-    state.timerLeft = state.timerSec;
-    renderQuizQuestion();
-  });
-  document.getElementById("btnTimerToggle").addEventListener("click", () => {
-    if (state.timerRunning) stopQuizTimer();
-    else startQuizTimer();
-  });
-  document.getElementById("btnTurnSwitch").addEventListener("click", () => {
-    state.turn = state.turn === "a" ? "b" : "a";
-    updateScoresUI(); sfx.paint();
-  });
-  document.getElementById("btnQuizPrev").addEventListener("click", () => {
-    if (state.quizIdx > 0) { state.quizIdx--; renderQuizQuestion(); }
-  });
-  document.getElementById("btnQuizNext").addEventListener("click", () => {
-    state.quizIdx = (state.quizIdx + 1) % APP_DATA.quiz.length;
-    renderQuizQuestion();
-  });
-  document.getElementById("btnQuizReset").addEventListener("click", () => {
-    state.quizAnswers = {};
-    state.quizIdx = 0;
-    state.scores = { a: 0, b: 0 };
-    state.turn = "a";
-    updateScoresUI();
-    renderQuizQuestion();
-  });
-  document.getElementById("btnProof3D").addEventListener("click", () => {
-    const q = APP_DATA.quiz[state.quizIdx];
-    proofStage.cubes = cubesArrayToMap(q.cubes, true);
-    proofStage.highlightCube = q.highlightCube ? { pos: q.highlightCube, mode: q.highlightMode || "target" } : null;
-    if (q.id === 5) proofStage.setAnglesImmediate(-0.72, 0.56);
-    else proofStage.setAnglesImmediate(0.68, 0.56);
-    document.getElementById("proofModalTitle").textContent = `🔍 3B Kanıt · Soru ${q.id}`;
-    document.getElementById("proofCaption").textContent = q.text + " — Modeli döndürerek tüm yönlerden inceleyebilirsiniz.";
-    document.getElementById("proofNote").innerHTML =
-      `<span class="hud-pill">🧱 ${proofStage.cubes.size} Küp</span>` +
-      (q.highlightMode === "ghost" ? `<span class="hud-pill warn">Kesikli küp: Eklenecek konum</span>` : "") +
-      (q.highlightMode === "target" ? `<span class="hud-pill" style="background:#ffe4e6;border-color:#e11d48;color:#9f1239;">Kırmızı küp: İncelenen küp</span>` : "");
-    document.getElementById("proofModal").classList.add("open");
-    setTimeout(() => proofStage.resize(), 20);
-  });
-}
-
-/* =====================================================================
-   MOD GEÇİŞİ & ORTAK KONTROLLER
-   ===================================================================== */
-function switchMode(m) {
-  state.mode = m;
-  document.querySelectorAll("nav.modes .mode-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === m));
-  document.querySelectorAll("main .view-panel").forEach(p => p.classList.toggle("active", p.id === `panel-${m}`));
-  if (m === "quiz") {
-    renderQuizQuestion();
-  } else {
-    stopQuizTimer();
-  }
-  setTimeout(() => {
-    if (m === "lab") labStage.resize();
-    if (m === "draw") drawStage.resize();
-    if (m === "build") buildStage.resize();
-    if (m === "quiz") quizStage.resize();
-  }, 20);
-}
-
-function getStageByName(name) {
-  return { lab: labStage, draw: drawStage, build: buildStage, proof: proofStage }[name];
-}
-
-function initGlobalControls() {
-  document.querySelectorAll("nav.modes .mode-btn").forEach(b => {
-    b.addEventListener("click", () => { switchMode(b.dataset.mode); sfx.paint(); });
-  });
-  document.querySelectorAll(".cam-btn[data-cam]").forEach(b => {
-    b.addEventListener("click", () => {
-      const st = getStageByName(b.dataset.cam);
-      if (st) { st.setView(b.dataset.v); sfx.paint(); }
-    });
-  });
-  document.querySelectorAll(".zoom-btn[data-zoom]").forEach(b => {
-    b.addEventListener("click", () => {
-      const st = getStageByName(b.dataset.zoom);
-      if (st) { st.mulZoom(Number(b.dataset.f)); }
-    });
-  });
-  document.querySelectorAll(".zoom-btn[data-cam]").forEach(b => {
-    b.addEventListener("click", () => {
-      const st = getStageByName(b.dataset.cam);
-      if (st) { st.zoom = 1.0; st.setView(b.dataset.v); }
-    });
-  });
-
-  // Scoreboard
-  document.querySelectorAll(".mini-sc-btn").forEach(b => {
-    b.addEventListener("click", e => {
-      e.stopPropagation();
-      addScore(b.dataset.team, Number(b.dataset.delta));
-    });
-  });
-  document.getElementById("teamAPill").addEventListener("click", () => { state.turn = "a"; updateScoresUI(); });
-  document.getElementById("teamBPill").addEventListener("click", () => { state.turn = "b"; updateScoresUI(); });
-
-  // Sound & Fullscreen
-  document.getElementById("btnSound").addEventListener("click", e => {
-    soundOn = !soundOn;
-    e.target.textContent = soundOn ? "🔊" : "🔇";
-  });
-  document.getElementById("btnFullscreen").addEventListener("click", () => {
-    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
-    else document.exitFullscreen?.().catch(() => {});
-  });
-
-  // Modal close
-  document.querySelectorAll("[data-close]").forEach(b => {
-    b.addEventListener("click", () => document.getElementById(b.dataset.close).classList.remove("open"));
-  });
-  document.querySelectorAll(".modal-backdrop").forEach(mb => {
-    mb.addEventListener("click", e => { if (e.target === mb) mb.classList.remove("open"); });
-  });
-
-  // Keyboard shortcuts
-  window.addEventListener("keydown", e => {
-    if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
-    if (e.key === "f" || e.key === "F") document.getElementById("btnFullscreen").click();
-    if (e.key === "r" || e.key === "R") {
-      if (state.mode === "lab") { labStage.zoom = 1; labStage.setView("iso"); }
-      if (state.mode === "draw") { drawStage.zoom = 1; drawStage.setView("iso"); }
-      if (state.mode === "build") { buildStage.zoom = 1; buildStage.setView("iso"); }
-    }
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && state.mode === "lab") {
-      e.preventDefault(); document.getElementById("labUndo").click();
-    }
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y" && state.mode === "lab") {
-      e.preventDefault(); document.getElementById("labRedo").click();
-    }
-  });
-}
-
-/* =====================================================================
-   BAŞLATMA (Try/Catch Korumalı)
-   ===================================================================== */
-function boot() {
-  try {
-    labStage = new VoxelStage(document.getElementById("labCanvas"), {
-      editable: true,
-      getTool: () => state.labTool,
-      getColor: () => state.labColor,
-      onTapFace: hit => {
-        if (state.labTool === "add") {
-          const nx = hit.x + hit.n[0], ny = hit.y + hit.n[1], nz = hit.z + hit.n[2];
-          if (nx >= 0 && nx < 5 && ny >= 0 && ny < labStage.sliceY && nz >= 0 && nz < 5 && !labStage.cubes.has(keyOf(nx,ny,nz))) {
-            pushLabUndo();
-            labStage.cubes.set(keyOf(nx,ny,nz), state.labColor);
-            sfx.place(); refreshLabUI();
-          }
-        } else if (state.labTool === "del") {
-          pushLabUndo();
-          labStage.cubes.delete(hit.key);
-          sfx.del(); refreshLabUI();
-        } else if (state.labTool === "paint") {
-          pushLabUndo();
-          labStage.cubes.set(hit.key, state.labColor);
-          sfx.paint(); refreshLabUI();
-        }
-      },
-      onTapFloor: hit => {
-        if (state.labTool === "add" && !labStage.cubes.has(keyOf(hit.x, 0, hit.z))) {
-          pushLabUndo();
-          labStage.cubes.set(keyOf(hit.x, 0, hit.z), state.labColor);
-          sfx.place(); refreshLabUI();
-        }
-      }
-    });
-
-    drawStage = new VoxelStage(document.getElementById("drawCanvas"), { editable: false });
-
-    buildStage = new VoxelStage(document.getElementById("buildCanvas"), {
-      editable: true,
-      getTool: () => state.buildTool,
-      getColor: () => state.buildColor,
-      onTapFace: hit => {
-        if (state.buildTool === "add") {
-          const nx = hit.x + hit.n[0], ny = hit.y + hit.n[1], nz = hit.z + hit.n[2];
-          if (nx >= 0 && nx < 5 && ny >= 0 && ny < 5 && nz >= 0 && nz < 5 && !buildStage.cubes.has(keyOf(nx,ny,nz))) {
-            state.buildUndo.push(mapToArray(buildStage.cubes));
-            buildStage.cubes.set(keyOf(nx,ny,nz), state.buildColor);
-            sfx.place(); refreshBuildUI();
-          }
-        } else if (state.buildTool === "del") {
-          state.buildUndo.push(mapToArray(buildStage.cubes));
-          buildStage.cubes.delete(hit.key);
-          sfx.del(); refreshBuildUI();
-        } else if (state.buildTool === "paint") {
-          state.buildUndo.push(mapToArray(buildStage.cubes));
-          buildStage.cubes.set(hit.key, state.buildColor);
-          sfx.paint(); refreshBuildUI();
-        }
-      },
-      onTapFloor: hit => {
-        if (state.buildTool === "add" && !buildStage.cubes.has(keyOf(hit.x, 0, hit.z))) {
-          state.buildUndo.push(mapToArray(buildStage.cubes));
-          buildStage.cubes.set(keyOf(hit.x, 0, hit.z), state.buildColor);
-          sfx.place(); refreshBuildUI();
-        }
-      }
-    });
-
-    quizStage  = new VoxelStage(document.getElementById("quizCanvas"), { editable: false, zoom: 1.05 });
-    proofStage = new VoxelStage(document.getElementById("proofCanvas"), { editable: false, zoom: 1.12 });
-
-    initGlobalControls();
-    initLab();
-    initDraw();
-    initBuild();
-    initQuiz();
-    updateScoresUI();
-
-    // Otomatik doğrulama testi çalıştır ve rozeti güncelle
-    const testResults = runSelfTest();
-    const passed = testResults.filter(r => r.pass).length;
-    const badge = document.getElementById("selfTestBadge");
-    badge.textContent = passed === testResults.length
-      ? `✓ Motor Doğrulandı · ${passed}/${testResults.length} test`
-      : `⚠ Doğrulama: ${passed}/${testResults.length} test geçti`;
-    if (passed !== testResults.length) badge.classList.add("fail");
-
-    const modalBody = document.getElementById("testModalBody");
-    modalBody.innerHTML = testResults.map(r => `
-      <div class="test-row">
-        <div><strong>${r.name}</strong><small>${r.detail}</small></div>
-        <span class="${r.pass ? "badge-pass" : "badge-fail"}">${r.pass ? "✓ BAŞARILI" : "✕ HATA"}</span>
+    const grid = document.getElementById('galleryGrid');
+    grid.innerHTML = nets.map(n => `
+      <div class="rounded-2xl border-2 ${n.id === state.netId ? 'border-indigo-500 bg-indigo-50/40' : 'border-slate-200 bg-white'} p-4 flex flex-col gap-3 transition hover:border-indigo-400 hover:shadow-sm">
+        <div class="flex items-center justify-between gap-2">
+          <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">${n.group}</span>
+          ${n.id === state.netId ? '<span class="text-[10px] font-bold text-indigo-700">Seçili</span>' : ''}
+        </div>
+        <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+          ${renderNetThumbSVG(n, 90)}
+        </div>
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">${n.name}</h3>
+          <p class="text-xs text-slate-500 mt-0.5">${n.desc}</p>
+        </div>
+        <button data-pick="${n.id}" class="mt-auto w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+          3D Atölyede Aç &amp; Katla
+        </button>
       </div>
-    `).join("");
-    badge.addEventListener("click", () => document.getElementById("testModal").classList.add("open"));
+    `).join('');
 
-  } catch (err) {
-    console.error("BlokLab başlatma hatası:", err);
-    const b = document.getElementById("selfTestBadge");
-    if (b) { b.textContent = "⚠ Hata: " + err.message; b.classList.add("fail"); }
+    grid.querySelectorAll('button[data-pick]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.netId = btn.dataset.pick;
+        state.foldPct = 100;
+        document.getElementById('foldSlider').value = 100;
+        switchTab('studio');
+        renderNetPicker();
+        rebuild3D();
+        render2DNet();
+        showToast('Seçtiğiniz açınım 3D Atölyede açıldı! Katlamak için "Kapat"a basın.');
+      });
+    });
   }
-}
 
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", boot);
-} else {
-  boot();
-}
+  function syncShapeControls() {
+    document.querySelectorAll('.shape-btn').forEach(btn => {
+      const active = btn.dataset.shape === state.shape;
+      btn.className = `shape-btn px-3.5 py-2 rounded-xl text-sm font-semibold border transition flex items-center gap-1.5 ${
+        active ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+      }`;
+    });
+
+    document.querySelectorAll('.unit-btn').forEach(btn => {
+      const active = btn.dataset.unit === state.unit;
+      btn.className = `unit-btn px-2.5 py-1 rounded-md text-xs font-bold transition ${
+        active ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+      }`;
+    });
+    document.querySelectorAll('.unit-text').forEach(el => { el.textContent = state.unit; });
+
+    const gD = document.getElementById('groupD');
+    const gH = document.getElementById('groupH');
+    const labelW = document.getElementById('labelW');
+    const dimW = document.getElementById('dimW');
+    const numW = document.getElementById('numW');
+    const dimD = document.getElementById('dimD');
+    const numD = document.getElementById('numD');
+    const dimH = document.getElementById('dimH');
+    const numH = document.getElementById('numH');
+
+    dimW.value = numW.value = state.w;
+    dimD.value = numD.value = state.d;
+    dimH.value = numH.value = state.h;
+
+    if (state.shape === 'cube') {
+      labelW.textContent = 'Küp Ayrıtı (a)';
+      gD.classList.add('opacity-45', 'pointer-events-none');
+      gH.classList.add('opacity-45', 'pointer-events-none');
+      dimD.value = numD.value = state.w;
+      dimH.value = numH.value = state.w;
+    } else if (state.shape === 'square_prism') {
+      labelW.textContent = 'Taban Ayrıtı (a)';
+      gD.classList.add('opacity-45', 'pointer-events-none');
+      gH.classList.remove('opacity-45', 'pointer-events-none');
+      dimD.value = numD.value = state.w;
+    } else {
+      labelW.textContent = 'Genişlik (a)';
+      gD.classList.remove('opacity-45', 'pointer-events-none');
+      gH.classList.remove('opacity-45', 'pointer-events-none');
+    }
+
+    document.getElementById('pairColorLabel').textContent = state.pairColors ? 'Karşılıklı Renkler' : 'Tek Renk';
+  }
+
+  function updateAll() {
+    syncShapeControls();
+    renderNetPicker();
+    updateAreaPanel();
+    rebuild3D();
+    render2DNet();
+    if (state.activeTab === 'gallery') renderGallery();
+    if (window.lucide) lucide.createIcons();
+  }
+
+  // ==============================
+  // ALIŞTIRMA (QUIZ) MODU
+  // ==============================
+  function renderQuizCard() {
+    const q = state.quiz;
+    const shapeName = q.shape === 'cube' ? 'Küp' : q.shape === 'square_prism' ? 'Kare Prizma' : 'Dikdörtgenler Prizması';
+    document.getElementById('quizTypeBadge').textContent = shapeName;
+    document.getElementById('quizUnitLabel').textContent = `${state.unit}²`;
+    document.getElementById('quizScore').textContent = q.score;
+    document.getElementById('quizStreak').textContent = q.streak;
+
+    if (q.shape === 'cube') {
+      q.answer = 6 * q.w * q.w;
+      document.getElementById('quizPrompt').textContent = `Bir ayrıtının uzunluğu ${q.w} ${state.unit} olan küpün toplam yüzey alanı kaç ${state.unit}²'dir?`;
+    } else if (q.shape === 'square_prism') {
+      q.answer = 2 * q.w * q.w + 4 * q.w * q.h;
+      document.getElementById('quizPrompt').textContent = `Taban ayrıtı ${q.w} ${state.unit} ve yüksekliği ${q.h} ${state.unit} olan kare prizmanın toplam yüzey alanı kaç ${state.unit}²'dir?`;
+    } else {
+      q.answer = 2 * (q.w * q.d + q.w * q.h + q.d * q.h);
+      document.getElementById('quizPrompt').textContent = `Ölçüleri ${q.w} ${state.unit}, ${q.d} ${state.unit} ve ${q.h} ${state.unit} olan dikdörtgenler prizmasının toplam yüzey alanı kaç ${state.unit}²'dir?`;
+    }
+
+    // Basit izometrik prizma SVG çizimi
+    const svg = document.getElementById('quizSvg');
+    const maxS = Math.max(q.w, q.d, q.h, 1);
+    const k = 75 / maxS;
+    const sw = Math.max(36, q.w * k);
+    const sh = Math.max(32, q.h * k);
+    const sd = Math.max(24, q.d * k * 0.6);
+    const ox = 180 - (sw + sd) / 2;
+    const oy = 100 + sh / 2 - sd / 3;
+
+    const A = [ox, oy], B = [ox + sw, oy], C = [ox + sw, oy - sh], D = [ox, oy - sh];
+    const E = [ox + sd, oy - sd * 0.6], F = [ox + sw + sd, oy - sd * 0.6];
+    const G = [ox + sw + sd, oy - sh - sd * 0.6], H = [ox + sd, oy - sh - sd * 0.6];
+
+    svg.innerHTML = `
+      <polygon points="${D} ${C} ${G} ${H}" fill="#93c5fd" stroke="#1d4ed8" stroke-width="2" />
+      <polygon points="${A} ${B} ${C} ${D}" fill="#6ee7b7" stroke="#047857" stroke-width="2" />
+      <polygon points="${B} ${F} ${G} ${C}" fill="#fcd34d" stroke="#b45309" stroke-width="2" />
+      <text x="${(A[0]+B[0])/2}" y="${A[1]+16}" text-anchor="middle" font-size="12" font-weight="800" fill="#064e3b">${q.w} ${state.unit}</text>
+      <text x="${A[0]-18}" y="${(A[1]+D[1])/2}" text-anchor="middle" font-size="12" font-weight="800" fill="#064e3b">${q.h} ${state.unit}</text>
+      <text x="${(B[0]+F[0])/2+14}" y="${(B[1]+F[1])/2+12}" text-anchor="middle" font-size="12" font-weight="800" fill="#78350f">${q.d} ${state.unit}</text>
+    `;
+
+    document.getElementById('quizInput').value = '';
+    const fb = document.getElementById('quizFeedback');
+    fb.classList.add('hidden');
+  }
+
+  function generateRandomQuiz() {
+    const shapes = ['cube', 'square_prism', 'rect_prism'];
+    const s = shapes[Math.floor(Math.random() * shapes.length)];
+    const r = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+    state.quiz.shape = s;
+    state.quiz.w = r(2, 9);
+    state.quiz.d = s === 'rect_prism' ? r(2, 8) : state.quiz.w;
+    state.quiz.h = s === 'cube' ? state.quiz.w : r(3, 10);
+    renderQuizCard();
+  }
+
+  function checkQuizAnswer() {
+    const raw = document.getElementById('quizInput').value.trim();
+    const fb = document.getElementById('quizFeedback');
+    if (raw === '') {
+      showToast('Lütfen önce bir sayı yazın!');
+      return;
+    }
+    const guess = Number(raw);
+    const q = state.quiz;
+    fb.classList.remove('hidden');
+
+    if (guess === q.answer) {
+      q.score += 1;
+      q.streak += 1;
+      fb.className = 'rounded-xl p-4 text-sm font-semibold border bg-emerald-50 border-emerald-200 text-emerald-900';
+      fb.innerHTML = `Harika! Doğru cevap <strong>${q.answer} ${state.unit}²</strong>. 🎉`;
+      if (window.confetti) {
+        confetti({ particleCount: 55, spread: 60, origin: { y: 0.7 } });
+      }
+    } else {
+      q.streak = 0;
+      let hint = '';
+      if (q.shape === 'cube') {
+        hint = `İpucu: 1 yüzün alanı ${q.w}×${q.w} = ${q.w*q.w}. Bunun 6 katını almalısın.`;
+      } else if (q.shape === 'square_prism') {
+        hint = `İpucu: 2 taban = 2×(${q.w}×${q.w}) = ${2*q.w*q.w}, 4 yan yüz = 4×(${q.w}×${q.h}) = ${4*q.w*q.h}.`;
+      } else {
+        hint = `İpucu: (${q.w}×${q.d} + ${q.w}×${q.h} + ${q.d}×${q.h}) = ${q.w*q.d + q.w*q.h + q.d*q.h}. Bunu 2 ile çarpmalısın.`;
+      }
+      fb.className = 'rounded-xl p-4 text-sm font-medium border bg-rose-50 border-rose-200 text-rose-900';
+      fb.innerHTML = `Henüz olmadı, yazdığın: <strong>${guess} ${state.unit}²</strong>.<br><span class="text-xs text-rose-700 mt-1 block">${hint}</span>`;
+    }
+    document.getElementById('quizScore').textContent = q.score;
+    document.getElementById('quizStreak').textContent = q.streak;
+  }
+
+  // ==============================
+  // SEKME & TOAST
+  // ==============================
+  function switchTab(tabName) {
+    state.activeTab = tabName;
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+    document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      const active = b.dataset.tab === tabName;
+      b.className = `tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 ${
+        active ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+      }`;
+    });
+
+    if (tabName === 'studio') setTimeout(handleResize, 30);
+    if (tabName === 'net2d') render2DNet();
+    if (tabName === 'gallery') renderGallery();
+    if (tabName === 'quiz') renderQuizCard();
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.remove('opacity-0', 'pointer-events-none');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      t.classList.add('opacity-0', 'pointer-events-none');
+    }, 2600);
+  }
+
+  // ==============================
+  // EVENT LISTENER BAĞLANTILARI
+  // ==============================
+  function bindEvents() {
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll('.shape-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.shape = btn.dataset.shape;
+        state.netId = getActiveNets()[0].id;
+        updateAll();
+      });
+    });
+
+    document.querySelectorAll('.unit-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.unit = btn.dataset.unit;
+        updateAll();
+        renderQuizCard();
+      });
+    });
+
+    const clampDim = (v) => Math.max(1, Math.min(15, Math.round(Number(v) || 1)));
+    const wireDim = (sliderId, numId, key) => {
+      const s = document.getElementById(sliderId);
+      const n = document.getElementById(numId);
+      s.addEventListener('input', () => {
+        state[key] = clampDim(s.value);
+        n.value = state[key];
+        updateAll();
+      });
+      n.addEventListener('input', () => {
+        state[key] = clampDim(n.value);
+        s.value = state[key];
+        updateAll();
+      });
+    };
+    wireDim('dimW', 'numW', 'w');
+    wireDim('dimD', 'numD', 'd');
+    wireDim('dimH', 'numH', 'h');
+
+    document.getElementById('foldSlider').addEventListener('input', (e) => {
+      state.isAnimating = false;
+      state.foldPct = Number(e.target.value);
+      applyFoldAngles();
+      updateAnimBtn();
+    });
+
+    document.getElementById('animateFoldBtn').addEventListener('click', () => {
+      if (state.isAnimating) {
+        state.isAnimating = false;
+      } else {
+        state.animDir = state.foldPct >= 50 ? -1 : 1;
+        state.isAnimating = true;
+      }
+      updateAnimBtn();
+    });
+
+    document.getElementById('snapOpenBtn').addEventListener('click', () => {
+      state.isAnimating = false;
+      state.foldPct = 100;
+      document.getElementById('foldSlider').value = 100;
+      applyFoldAngles();
+      updateAnimBtn();
+    });
+
+    document.getElementById('snapCloseBtn').addEventListener('click', () => {
+      state.isAnimating = false;
+      state.foldPct = 0;
+      document.getElementById('foldSlider').value = 0;
+      applyFoldAngles();
+      updateAnimBtn();
+    });
+
+    document.getElementById('resetCamBtn').addEventListener('click', () => {
+      camTheta = 0.72; camPhi = 1.02;
+      const d = getDims();
+      camRadius = Math.max(10, Math.min(32, Math.max(d.w, d.d, d.h) * 2.5 * 1.45));
+      updateCamera();
+    });
+
+    document.getElementById('viewTopBtn').addEventListener('click', () => {
+      camTheta = 0; camPhi = 0.14;
+      updateCamera();
+    });
+
+    document.getElementById('toggleLabelsBtn').addEventListener('click', () => {
+      state.showLabels = !state.showLabels;
+      rebuild3D();
+      render2DNet();
+      showToast(state.showLabels ? 'Ölçü etiketleri gösteriliyor.' : 'Ölçü etiketleri gizlendi.');
+    });
+
+    document.getElementById('togglePairColorBtn').addEventListener('click', () => {
+      state.pairColors = !state.pairColors;
+      syncShapeControls();
+      renderNetPicker();
+      rebuild3D();
+      render2DNet();
+    });
+
+    document.getElementById('toggleAnswerBtn').addEventListener('click', () => {
+      state.hideAnswer = !state.hideAnswer;
+      document.getElementById('toggleAnswerText').textContent = state.hideAnswer ? 'Göster' : 'Gizle';
+      document.getElementById('toggleAnswerIcon').setAttribute('data-lucide', state.hideAnswer ? 'eye' : 'eye-off');
+      updateAreaPanel();
+      if (window.lucide) lucide.createIcons();
+    });
+
+    document.getElementById('printNetBtn').addEventListener('click', () => {
+      window.print();
+    });
+
+    document.getElementById('quizRandomBtn').addEventListener('click', generateRandomQuiz);
+    document.getElementById('quizCheckBtn').addEventListener('click', checkQuizAnswer);
+    document.getElementById('quizInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') checkQuizAnswer();
+    });
+    document.getElementById('useCurrentInQuizBtn').addEventListener('click', () => {
+      const d = getDims();
+      state.quiz.shape = state.shape;
+      state.quiz.w = d.w;
+      state.quiz.d = d.d;
+      state.quiz.h = d.h;
+      renderQuizCard();
+      showToast('Atölyedeki şekil soruya aktarıldı!');
+    });
+  }
+
+  // Başlat
+  window.addEventListener('DOMContentLoaded', () => {
+    initThree();
+    bindEvents();
+    document.getElementById('foldSlider').value = state.foldPct;
+    updateAll();
+    renderQuizCard();
+    updateAnimBtn();
+    requestAnimationFrame(animate);
+    if (window.lucide) lucide.createIcons();
+  });
 })();
 </script>
 </body>
